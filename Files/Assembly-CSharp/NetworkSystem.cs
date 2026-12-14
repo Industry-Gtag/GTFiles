@@ -107,6 +107,8 @@ public abstract class NetworkSystem : MonoBehaviour
 
 	public Speaker LocalSpeaker => localSpeaker;
 
+	public SO_NetworkVoiceSettings VoiceSettingsSO => VoiceSettings;
+
 	public bool WrongVersion => isWrongVersion;
 
 	public abstract string CurrentPhotonBackend { get; }
