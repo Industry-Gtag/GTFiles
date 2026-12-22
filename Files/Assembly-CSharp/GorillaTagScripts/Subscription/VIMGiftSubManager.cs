@@ -174,7 +174,7 @@ public class VIMGiftSubManager : MonoBehaviour
 		bool flag = SubscriptionManager.IsLocalSubscribed();
 		if (flag && _lastKnownSubscribed == false && _subscriptionBroadcast == null)
 		{
-			_subscriptionBroadcast = StartCoroutine(BroadcastWhenSharedDataShows(PlayerCosmeticsSystem.subscriptionKey, SharedSubscriptionIsActive, delegate
+			_subscriptionBroadcast = StartCoroutine(BroadcastWhenSharedDataShows(PlayerCosmeticsSystem.subscriptionKey, SharedSubscriptionIsActive, () =>
 			{
 				_subscriptionBroadcast = null;
 			}));
@@ -318,7 +318,7 @@ public class VIMGiftSubManager : MonoBehaviour
 				yield return new WaitForSecondsRealtime(HaloStartupClaimRetryDelays[attempt - 1]);
 			}
 			bool? failed = null;
-			if (!ClaimHalo(delegate(bool requestFailed)
+			if (!ClaimHalo((bool requestFailed) =>
 			{
 				failed = requestFailed;
 			}))
@@ -343,7 +343,7 @@ public class VIMGiftSubManager : MonoBehaviour
 			return false;
 		}
 		_haloClaimRequested = true;
-		GorillaServer.Instance.ClaimItem(_haloPlayfabId, delegate(GorillaServer.ClaimItemResponse response)
+		GorillaServer.Instance.ClaimItem(_haloPlayfabId, (GorillaServer.ClaimItemResponse response) =>
 		{
 			try
 			{
@@ -360,7 +360,7 @@ public class VIMGiftSubManager : MonoBehaviour
 			{
 				finished?.Invoke(obj: false);
 			}
-		}, delegate(string error)
+		}, (string error) =>
 		{
 			Debug.LogError("VIMGiftSubManager: Couldn't claim the halo: " + error);
 			_haloClaimRequested = false;
@@ -377,7 +377,7 @@ public class VIMGiftSubManager : MonoBehaviour
 		CosmeticsController.instance.RefreshWardrobesAfterUnlockChange();
 		if (_haloBroadcast == null)
 		{
-			_haloBroadcast = StartCoroutine(BroadcastWhenSharedDataShows("InventoryDict", (string inventory) => inventory.Contains(_haloPlayfabId), delegate
+			_haloBroadcast = StartCoroutine(BroadcastWhenSharedDataShows("InventoryDict", (string inventory) => inventory.Contains(_haloPlayfabId), () =>
 			{
 				_haloBroadcast = null;
 			}));
@@ -429,10 +429,10 @@ public class VIMGiftSubManager : MonoBehaviour
 			{
 				Keys = keys,
 				SharedGroupId = NetworkSystem.Instance.LocalPlayer.UserId + "Inventory"
-			}, delegate(GetSharedGroupDataResult result)
+			}, (GetSharedGroupDataResult result) =>
 			{
 				shows = result.Data.TryGetValue(key, out var value) && value.Value != null && changeShows(value.Value);
-			}, delegate
+			}, (PlayFabError _) =>
 			{
 				shows = false;
 			});

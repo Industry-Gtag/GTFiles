@@ -23,7 +23,7 @@ public class CompositeTriggerEvents : MonoBehaviour
 	{
 		if (individualTriggerColliders.Count > 32)
 		{
-			Debug.LogError("The max number of triggers was exceeded in this composite trigger event sender on GameObject: " + base.gameObject.name + ".");
+			Debug.LogError("The max number of triggers was exceeded in this composite trigger event sender on GameObject: " + gameObject.name + ".");
 		}
 		for (int i = 0; i < individualTriggerColliders.Count; i++)
 		{
@@ -39,7 +39,7 @@ public class CompositeTriggerEvents : MonoBehaviour
 	{
 		if (individualTriggerColliders.Count >= 32)
 		{
-			Debug.LogError("The max number of triggers are already present in this composite trigger event sender on GameObject: " + base.gameObject.name + ".");
+			Debug.LogError("The max number of triggers are already present in this composite trigger event sender on GameObject: " + gameObject.name + ".");
 			return;
 		}
 		individualTriggerColliders.Add(colliderToAdd);
@@ -104,7 +104,7 @@ public class CompositeTriggerEvents : MonoBehaviour
 	{
 		if (individualTriggerColliders.Count >= 32)
 		{
-			Debug.LogError("The max number of triggers are already present in this composite trigger event sender on GameObject: " + base.gameObject.name + ".");
+			Debug.LogError("The max number of triggers are already present in this composite trigger event sender on GameObject: " + gameObject.name + ".");
 			return -1;
 		}
 		int num = 0;

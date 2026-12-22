@@ -257,7 +257,7 @@ public class FingerFlexEvent2 : MonoBehaviour, ITickSystemTick
 	{
 		bool flag = myRig != null && myRig.isOfflineVRRig;
 		bool? flag2 = null;
-		float num2 = default(float);
+		float num2 = default;
 		for (int i = 0; i < list.Length; i++)
 		{
 			FlexEvent flexEvent = list[i];
@@ -337,7 +337,7 @@ public class FingerFlexEvent2 : MonoBehaviour, ITickSystemTick
 					num2 = Mathf.Max(0f, 0f - ReadStick(flag3, flag).y);
 					break;
 				default:
-					global::_003CPrivateImplementationDetails_003E.ThrowSwitchExpressionException(fingerType);
+					_003CPrivateImplementationDetails_003E.ThrowSwitchExpressionException(fingerType);
 					break;
 				}
 				num = num2;

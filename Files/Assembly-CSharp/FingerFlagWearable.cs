@@ -67,7 +67,7 @@ public class FingerFlagWearable : MonoBehaviour, ISpawnable
 		myRig = GetComponentInParent<VRRig>(includeInactive: true);
 		if (!myRig)
 		{
-			base.gameObject.SetActive(value: false);
+			gameObject.SetActive(value: false);
 		}
 	}
 
@@ -103,9 +103,9 @@ public class FingerFlagWearable : MonoBehaviour, ISpawnable
 			extended = networkedExtended;
 			OnExtendStateChanged(playAudio: true);
 		}
-		bool num = fullyRetracted;
+		bool flag = fullyRetracted;
 		fullyRetracted = extended && retractExtendTime <= 0f;
-		if (num != fullyRetracted)
+		if (flag != fullyRetracted)
 		{
 			Transform[] array = clothRigidbodies;
 			for (int i = 0; i < array.Length; i++)

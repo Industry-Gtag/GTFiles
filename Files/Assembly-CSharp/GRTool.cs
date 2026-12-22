@@ -135,14 +135,14 @@ public class GRTool : MonoBehaviour, IGameEntitySerialize, IGameEntityComponent,
 
 	private void OnEnable()
 	{
-		GameEntity obj = gameEntity;
-		obj.OnGrabbed = (Action)Delegate.Combine(obj.OnGrabbed, new Action(GrabbedByPlayer));
+		GameEntity gameEntity = this.gameEntity;
+		gameEntity.OnGrabbed = (Action)Delegate.Combine(gameEntity.OnGrabbed, new Action(GrabbedByPlayer));
 	}
 
 	private void OnDisable()
 	{
-		GameEntity obj = gameEntity;
-		obj.OnGrabbed = (Action)Delegate.Remove(obj.OnGrabbed, new Action(GrabbedByPlayer));
+		GameEntity gameEntity = this.gameEntity;
+		gameEntity.OnGrabbed = (Action)Delegate.Remove(gameEntity.OnGrabbed, new Action(GrabbedByPlayer));
 	}
 
 	public void RefillEnergy(int count, GameEntityId chargingEntityId)
@@ -381,7 +381,7 @@ public class GRTool : MonoBehaviour, IGameEntitySerialize, IGameEntityComponent,
 			GRPlayer gRPlayer = GRPlayer.Get(gameEntity.heldByActorNumber);
 			if ((bool)gRPlayer)
 			{
-				gRPlayer.GrabbedItem(gameEntity.id, base.gameObject.name);
+				gRPlayer.GrabbedItem(gameEntity.id, gameObject.name);
 			}
 		}
 	}

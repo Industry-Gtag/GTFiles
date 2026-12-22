@@ -83,7 +83,7 @@ public class ConsentHoldButton : MonoBehaviour
 			canvasGroup = GetComponent<CanvasGroup>();
 			if (canvasGroup == null)
 			{
-				canvasGroup = base.gameObject.AddComponent<CanvasGroup>();
+				canvasGroup = gameObject.AddComponent<CanvasGroup>();
 			}
 		}
 		canvasGroup.alpha = (value ? 1f : disabledAlpha);

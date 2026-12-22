@@ -453,7 +453,7 @@ public class DynamicCosmeticStand : MonoBehaviour, iFlagForBaking
 
 	public void CopyChildsName()
 	{
-		DynamicCosmeticStand[] componentsInChildren = base.gameObject.GetComponentsInChildren<DynamicCosmeticStand>(includeInactive: true);
+		DynamicCosmeticStand[] componentsInChildren = gameObject.GetComponentsInChildren<DynamicCosmeticStand>(includeInactive: true);
 		foreach (DynamicCosmeticStand dynamicCosmeticStand in componentsInChildren)
 		{
 			if (dynamicCosmeticStand != this)

@@ -214,7 +214,14 @@ public class GamePlayerLocal : MonoBehaviour, IDelayedExecListener
 			string text = $"[SlotsReport] {header} | currManager={currGameEntityManager?.zone} localActor={PhotonNetwork.LocalPlayer?.ActorNumber ?? (-1)} | slots: ";
 			for (int i = 0; i < 4; i++)
 			{
-				text = ((!gamePlayer.TryGetSlotEntity(i, out var out_entity)) ? ((!gamePlayer.TryGetSlotData(i, out var out_slotData)) ? (text + $"[{i}: empty] ") : (text + $"[{i}: rawId={out_slotData.entityId.index} mgr={out_slotData.entityManager?.zone} ORPHANED_SLOT_DATA] ")) : ((!(out_entity != null)) ? (text + $"[{i}: STALE entity returned by TryGetSlotEntity!] ") : (text + $"[{i}: id={out_entity.id.index} '{out_entity.name}' type={out_entity.typeId} mgr={out_entity.manager?.zone}] ")));
+				if (gamePlayer.TryGetSlotEntity(i, out var out_entity))
+				{
+					text = ((!(out_entity != null)) ? (text + $"[{i}: STALE entity returned by TryGetSlotEntity!] ") : (text + $"[{i}: id={out_entity.id.index} '{out_entity.name}' type={out_entity.typeId} mgr={out_entity.manager?.zone}] "));
+				}
+				else
+				{
+					text = ((!gamePlayer.TryGetSlotData(i, out var out_slotData)) ? (text + $"[{i}: empty] ") : (text + $"[{i}: rawId={out_slotData.entityId.index} mgr={out_slotData.entityManager?.zone} ORPHANED_SLOT_DATA] "));
+				}
 			}
 		}
 		catch (Exception)
@@ -567,7 +574,7 @@ public class GamePlayerLocal : MonoBehaviour, IDelayedExecListener
 		InputData inputData = this.inputData[handIndex];
 		Vector3 vector = inputData.GetMaxSpeed(0f, 0.05f) * inputData.GetAvgVel(0f, 0.05f).normalized;
 		vector = rotation * vector;
-		return vector * base.transform.localScale.x;
+		return vector * transform.localScale.x;
 	}
 
 	public Vector3 GetHandAngularVelocity(int handIndex)

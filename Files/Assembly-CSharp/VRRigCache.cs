@@ -131,11 +131,11 @@ public class VRRigCache : MonoBehaviour
 		Instance = this;
 		if (rigParent == null)
 		{
-			rigParent = base.transform;
+			rigParent = transform;
 		}
 		if (networkParent == null)
 		{
-			networkParent = base.transform;
+			networkParent = transform;
 		}
 		m_allRigs.Add(localRig.Rig);
 		m_allRigContainers.Add(localRig);

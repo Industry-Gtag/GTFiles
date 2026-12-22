@@ -72,7 +72,7 @@ public class PlayerTimerManager : MonoBehaviourPunCallbacks
 		}
 		else if (instance != this)
 		{
-			UnityEngine.Object.Destroy(base.gameObject);
+			UnityEngine.Object.Destroy(gameObject);
 			return;
 		}
 		callLimiters = new CallLimiter[2];

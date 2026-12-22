@@ -228,7 +228,7 @@ public class BananaMail : MonoBehaviour
 		}
 		List<BananaMailMessage> messages = new List<BananaMailMessage>();
 		tdCallsOut++;
-		PlayFabTitleDataCache.Instance.GetTitleData(titleDataKey, delegate(string data)
+		PlayFabTitleDataCache.Instance.GetTitleData(titleDataKey, (string data) =>
 		{
 			try
 			{
@@ -246,7 +246,7 @@ public class BananaMail : MonoBehaviour
 			{
 				tdCallsOut--;
 			}
-		}, delegate(PlayFabError err)
+		}, (PlayFabError err) =>
 		{
 			Debug.Log($"BananaMail :: Start :: TitleData Error {err}");
 			tdCallsOut--;

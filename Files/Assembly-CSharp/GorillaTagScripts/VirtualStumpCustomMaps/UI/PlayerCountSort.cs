@@ -118,7 +118,7 @@ public static class PlayerCountSort
 			}
 		}
 		List<Mod> list3 = candidates.OrderByDescending((Mod mod) => (!playerCounts.TryGetValue(mod.Id.ToString(), out var value)) ? 0 : value).ToList();
-		GTDev.Log($"[PlayerCountSort::BuildRanking] Ranked {list3.Count} maps by player count, " + $"{playerCounts.Count((KeyValuePair<string, ulong> kvp) => kvp.Value != 0)} with players.");
+		GTDev.Log($"[PlayerCountSort::BuildRanking] Ranked {list3.Count} maps by player count, " + $"{Enumerable.Count(playerCounts, (KeyValuePair<string, ulong> kvp) => kvp.Value != 0)} with players.");
 		return (success: true, ranking: new Ranking(list3, playerCounts, Time.realtimeSinceStartup));
 	}
 
@@ -141,7 +141,7 @@ public static class PlayerCountSort
 			{
 				modSearchFilter.AddTag("Featured");
 			}
-			var (error, modioPage) = await ModIOManager.GetMods(modSearchFilter.GetModsFilter());
+			var (error, modioPage) = await ModIOManager.GetMods(ModIOManager.ExcludeTestingMaps(modSearchFilter.GetModsFilter()));
 			if ((bool)error || modioPage == null)
 			{
 				GTDev.LogError("[PlayerCountSort::GetCandidates] Failed to retrieve maps from mod.io. Error: " + error.GetMessage());

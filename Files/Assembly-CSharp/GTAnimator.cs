@@ -125,7 +125,7 @@ public class GTAnimator : MonoBehaviour, IDelayedExecListener
 
 	void IDelayedExecListener.OnDelayedAction(int contextId)
 	{
-		if (!base.enabled || _frameCountWhenLastPlayed != contextId)
+		if (!enabled || _frameCountWhenLastPlayed != contextId)
 		{
 			return;
 		}

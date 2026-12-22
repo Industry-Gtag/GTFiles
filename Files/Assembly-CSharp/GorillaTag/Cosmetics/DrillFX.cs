@@ -153,7 +153,7 @@ public class DrillFX : MonoBehaviour
 		if (Application.isPlaying)
 		{
 			Debug.Log("DrillFX: lineCastStart and End are too close together. Disabling component.", this);
-			base.enabled = false;
+			enabled = false;
 		}
 		return false;
 	}

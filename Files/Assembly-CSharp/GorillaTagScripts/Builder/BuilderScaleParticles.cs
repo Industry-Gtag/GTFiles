@@ -78,7 +78,7 @@ public class BuilderScaleParticles : MonoBehaviour
 		{
 			if (useLossyScale)
 			{
-				SetScale(base.transform.lossyScale.x);
+				SetScale(transform.lossyScale.x);
 			}
 			setScaleNextFrame = false;
 		}

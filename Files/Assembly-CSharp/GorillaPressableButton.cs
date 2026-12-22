@@ -254,7 +254,7 @@ public class GorillaPressableButton : MonoBehaviour, IClickable
 	protected bool OnTriggerEnterChecks(Collider collider, [CanBeNull] out GorillaTriggerColliderHandIndicator indicator)
 	{
 		indicator = null;
-		if (!base.enabled)
+		if (!enabled)
 		{
 			return false;
 		}

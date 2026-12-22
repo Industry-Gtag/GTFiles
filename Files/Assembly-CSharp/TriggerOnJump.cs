@@ -60,7 +60,7 @@ public class TriggerOnJump : MonoBehaviour, ITickSystemTick, PrefabNameSerialize
 		}
 		if (_events == null && myRig != null && myRig.Creator != null)
 		{
-			_events = base.gameObject.GetOrAddComponent<RubberDuckEvents>();
+			_events = gameObject.GetOrAddComponent<RubberDuckEvents>();
 			_events.Init(myRig.creator, m_prefabName);
 		}
 		if (_events != null)

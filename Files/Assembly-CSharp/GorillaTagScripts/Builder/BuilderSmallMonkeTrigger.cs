@@ -84,13 +84,13 @@ public class BuilderSmallMonkeTrigger : MonoBehaviour
 			{
 				onPlayerEnteredTrigger?.Invoke(vRRig.Creator.ActorNumber);
 			}
-			bool num = overlappingColliders.Count == 0;
+			bool flag = overlappingColliders.Count == 0;
 			if (!overlappingColliders.Contains(other))
 			{
 				overlappingColliders.Add(other);
 			}
 			lastTriggeredFrame = Time.frameCount;
-			if (num)
+			if (flag)
 			{
 				onTriggerFirstEntered?.Invoke();
 			}

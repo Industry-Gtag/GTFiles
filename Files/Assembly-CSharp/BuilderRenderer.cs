@@ -704,7 +704,7 @@ public class BuilderRenderer : MonoBehaviourPostTick
 	{
 		if (built && showing)
 		{
-			renderData.setupInstancesJobs = default(JobHandle);
+			renderData.setupInstancesJobs = default;
 			SetupIndirectBatchArgs(renderData.staticBatch, renderData.subMeshes);
 			SetupInstanceDataForMeshStatic jobData = new SetupInstanceDataForMeshStatic
 			{

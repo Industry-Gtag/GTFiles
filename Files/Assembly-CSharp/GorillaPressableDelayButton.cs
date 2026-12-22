@@ -35,7 +35,7 @@ public class GorillaPressableDelayButton : GorillaPressableButton, IGorillaSlice
 
 	private new void OnTriggerEnter(Collider collider)
 	{
-		if (base.enabled && touchTime + debounceTime < Time.time && !touching && !(collider.GetComponentInParent<GorillaTriggerColliderHandIndicator>() == null))
+		if (enabled && touchTime + debounceTime < Time.time && !touching && !(collider.GetComponentInParent<GorillaTriggerColliderHandIndicator>() == null))
 		{
 			touching = collider;
 			pressStartTime = Time.unscaledTime;
@@ -73,7 +73,17 @@ public class GorillaPressableDelayButton : GorillaPressableButton, IGorillaSlice
 		if (!(touching == null))
 		{
 			float num = Time.unscaledTime - pressStartTime;
-			progress = ((delayTime > 0f) ? Mathf.Clamp01(num / delayTime) : ((num > 0f) ? 1f : 0f));
+			ref float reference = ref progress;
+			float num2;
+			if (delayTime > 0f)
+			{
+				num2 = Mathf.Clamp01(num / delayTime);
+			}
+			else
+			{
+				num2 = ((num > 0f) ? 1f : 0f);
+			}
+			reference = num2;
 			if (num > delayTime)
 			{
 				base.OnTriggerEnter(touching);

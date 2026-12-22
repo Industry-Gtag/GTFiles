@@ -430,8 +430,8 @@ public class GorillaTagger : MonoBehaviour, IGuidedRefReceiverMono, IGuidedRefMo
 		GameObject gameObject = ((gRFirstTimeUserExperience != null) ? gRFirstTimeUserExperience.gameObject : null);
 		if (!disableTutorial && (testTutorial || (PlayerPrefs.GetString("tutorial") != "done" && PlayerPrefs.GetString("didTutorial") != "done" && NetworkSystemConfig.AppVersion != "dev")))
 		{
-			base.transform.parent.position = new Vector3(-140f, 28f, -102f);
-			base.transform.parent.eulerAngles = new Vector3(0f, 180f, 0f);
+			transform.parent.position = new Vector3(-140f, 28f, -102f);
+			transform.parent.eulerAngles = new Vector3(0f, 180f, 0f);
 			GTPlayer.Instance.InitializeValues();
 			PlayerPrefs.SetFloat("redValue", UnityEngine.Random.value);
 			PlayerPrefs.SetFloat("greenValue", UnityEngine.Random.value);

@@ -26,7 +26,7 @@ public class TitleDataFeatureFlags
 
 	public void FetchFeatureFlags()
 	{
-		PlayFabTitleDataCache.Instance.GetTitleData(TitleDataKey, delegate(string json)
+		PlayFabTitleDataCache.Instance.GetTitleData(TitleDataKey, (string json) =>
 		{
 			try
 			{
@@ -52,7 +52,7 @@ public class TitleDataFeatureFlags
 			{
 				ready = true;
 			}
-		}, delegate(PlayFabError e)
+		}, (PlayFabError e) =>
 		{
 			Debug.LogError("Error fetching rollout feature flags: " + e.ErrorMessage);
 			ready = true;

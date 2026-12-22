@@ -41,7 +41,7 @@ public struct BuilderFindPotentialSnaps : IJobParallelFor
 		for (int i = 0; i < checkGridPlanes.Length; i++)
 		{
 			BuilderGridPlaneData checkGridPlane = checkGridPlanes[i];
-			BuilderPotentialPlacementData potentialPlacement = default(BuilderPotentialPlacementData);
+			BuilderPotentialPlacementData potentialPlacement = default;
 			if (TryPlaceGridPlaneOnGridPlane(ref gridPlane, ref checkGridPlane, ref potentialPlacement))
 			{
 				potentialPlacements.Enqueue(potentialPlacement);

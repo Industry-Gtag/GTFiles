@@ -192,7 +192,7 @@ public class GorillaPawn : MonoBehaviour
 	public static void SyncPawnData()
 	{
 		Matrix4x4[] gShaderData = _gShaderData;
-		m4x4 m4x5 = default(m4x4);
+		m4x4 m4x5 = default;
 		for (int i = 0; i < _gPawnActiveCount; i++)
 		{
 			GorillaPawn obj = _gPawns[i];

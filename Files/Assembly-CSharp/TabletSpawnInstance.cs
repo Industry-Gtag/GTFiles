@@ -1,5 +1,7 @@
 using System;
+using Liv.Lck;
 using Liv.Lck.GorillaTag;
+using Liv.Lck.UI;
 using UnityEngine;
 
 public class TabletSpawnInstance : IDisposable
@@ -32,10 +34,18 @@ public class TabletSpawnInstance : IDisposable
 		}
 		set
 		{
+			bool flag = _cameraActive;
 			_cameraActive = value;
-			if (!_cameraActive && Controller != null)
+			if (Controller != null)
 			{
-				Controller.StopRecording();
+				if (!_cameraActive)
+				{
+					Controller.StopAllCapture();
+				}
+				else if (!flag)
+				{
+					Controller.ResumeEchoAfterPutAway();
+				}
 			}
 			if (_lckSocialCameraManager != null)
 			{
@@ -61,6 +71,10 @@ public class TabletSpawnInstance : IDisposable
 	}
 
 	public bool isSpawned => _cameraGameObjectInstance != null;
+
+	public Transform screenTransform { get; private set; }
+
+	public LckPhotoModeController photoModeController { get; private set; }
 
 	public Vector3 position
 	{
@@ -133,7 +147,7 @@ public class TabletSpawnInstance : IDisposable
 		{
 			Camera activeCamera = Controller.GetActiveCamera();
 			Camera main = Camera.main;
-			if (main != null)
+			if (activeCamera != null && main != null)
 			{
 				activeCamera.nearClipPlane = main.nearClipPlane;
 				activeCamera.farClipPlane = main.farClipPlane;
@@ -147,16 +161,19 @@ public class TabletSpawnInstance : IDisposable
 		{
 			_cameraGameObjectInstance = UnityEngine.Object.Instantiate(_cameraSpawnPrefab, _cameraSpawnParentTransform);
 			_lckSocialCameraManager = _cameraGameObjectInstance.GetComponent<LckSocialCameraManager>();
-			_lckSocialCameraManager.lckDirectGrabbable.onGrabbed += delegate
+			_lckSocialCameraManager.lckDirectGrabbable.onGrabbed += () =>
 			{
 				onGrabbed?.Invoke();
 			};
-			_lckSocialCameraManager.lckDirectGrabbable.onReleased += delegate
+			_lckSocialCameraManager.lckDirectGrabbable.onReleased += () =>
 			{
 				onReleased?.Invoke();
 			};
 			_cameraSpawnInstanceTransform = _cameraGameObjectInstance.transform;
 			Controller = _cameraGameObjectInstance.GetComponent<GTLckController>();
+			LckMonitorWithRawImage componentInChildren = _cameraGameObjectInstance.GetComponentInChildren<LckMonitorWithRawImage>(includeInactive: true);
+			screenTransform = ((componentInChildren != null && componentInChildren.MonitorImage != null) ? componentInChildren.MonitorImage.transform : null);
+			photoModeController = _cameraGameObjectInstance.GetComponentInChildren<LckPhotoModeController>(includeInactive: true);
 		}
 		uiVisible = uiVisible;
 		cameraActive = cameraActive;
@@ -184,6 +201,8 @@ public class TabletSpawnInstance : IDisposable
 		{
 			UnityEngine.Object.Destroy(_cameraGameObjectInstance);
 			_cameraGameObjectInstance = null;
+			screenTransform = null;
+			photoModeController = null;
 		}
 	}
 }

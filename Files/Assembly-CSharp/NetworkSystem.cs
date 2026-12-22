@@ -10,6 +10,7 @@ using Photon.Realtime;
 using Photon.Voice.Unity;
 using PlayFab;
 using PlayFab.ClientModels;
+using PlayFab.CloudScriptModels;
 using Steamworks;
 using UnityEngine;
 
@@ -248,7 +249,7 @@ public abstract class NetworkSystem : MonoBehaviour
 		Debug.Log("INITIALISING NETWORKSYSTEMS");
 		if ((bool)Instance)
 		{
-			UnityEngine.Object.Destroy(base.gameObject);
+			UnityEngine.Object.Destroy(gameObject);
 			return;
 		}
 		Instance = this;
@@ -396,9 +397,9 @@ public abstract class NetworkSystem : MonoBehaviour
 			KeyToFollow = key,
 			RoomToJoin = roomToJoin,
 			Set = create
-		}, delegate
+		}, (ExecuteFunctionResult result) =>
 		{
-		}, delegate
+		}, (PlayFabError error) =>
 		{
 		});
 	}
@@ -410,13 +411,13 @@ public abstract class NetworkSystem : MonoBehaviour
 		{
 			Keys = new List<string> { keyToFollow },
 			SharedGroupId = userID
-		}, delegate(GetSharedGroupDataResult result)
+		}, (GetSharedGroupDataResult result) =>
 		{
 			if (result.Data.Count > 0)
 			{
 				success = true;
 			}
-		}, delegate
+		}, (PlayFabError error) =>
 		{
 		});
 		return success;

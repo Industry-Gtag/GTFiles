@@ -153,7 +153,7 @@ public class GRUIPromotionBot : MonoBehaviourTick
 		if (currentPlayerActorNumber != -1 && (timeLastDistanceCheck > time || time > timeLastDistanceCheck + timeBetweenDistanceChecks))
 		{
 			GRPlayer gRPlayer = GRPlayer.Get(currentPlayerActorNumber);
-			if (gRPlayer == null || (base.transform.position - gRPlayer.transform.position).sqrMagnitude > distanceForAutoLogout * distanceForAutoLogout)
+			if (gRPlayer == null || (transform.position - gRPlayer.transform.position).sqrMagnitude > distanceForAutoLogout * distanceForAutoLogout)
 			{
 				SwitchState(PromotionBotState.WaitingForLogin);
 			}

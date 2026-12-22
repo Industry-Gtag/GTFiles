@@ -66,7 +66,7 @@ public class MonkeAgentVoice : IInRoomCallbacks, IMatchmakingCallbacks
 		}
 		RoomSystem.LeftRoomEvent += new Action(LeftPUNRoom);
 		RoomSystem.PlayerLeftEvent += new Action<NetPlayer>(PlayerLeftPUNRoom);
-		GorillaTagger.OnPlayerSpawned(delegate
+		GorillaTagger.OnPlayerSpawned(() =>
 		{
 			NetworkSystem.Instance.SetRemoteLinkValidator(CheckVoiceLink);
 			AttachToVoiceClient();

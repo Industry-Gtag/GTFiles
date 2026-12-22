@@ -163,8 +163,8 @@ public class SIPlayer : MonoBehaviour, ITickSystemTick
 		clientToClientRPCLimiter = new CallLimiter(25, 1f);
 		authorityToClientRPCLimiter = new CallLimiter(25, 1f);
 		currentProgression = new ProgressionData(itsNullLol: true);
-		GamePlayer obj = gamePlayer;
-		obj.OnPlayerLeftZone = (Action)Delegate.Combine(obj.OnPlayerLeftZone, new Action(ClearGadgetsOnLeaveZone));
+		GamePlayer gamePlayer = this.gamePlayer;
+		gamePlayer.OnPlayerLeftZone = (Action)Delegate.Combine(gamePlayer.OnPlayerLeftZone, new Action(ClearGadgetsOnLeaveZone));
 	}
 
 	private void OnEnable()
@@ -561,7 +561,7 @@ public class SIPlayer : MonoBehaviour, ITickSystemTick
 
 	public SIUpgradeSet GetUpgrades(SITechTreePageId pageId)
 	{
-		SIUpgradeSet result = default(SIUpgradeSet);
+		SIUpgradeSet result = default;
 		bool[] array = CurrentProgression.techTreeData[(int)pageId];
 		for (int i = 0; i < array.Length; i++)
 		{

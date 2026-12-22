@@ -49,7 +49,7 @@ public class GorillaHeldItemPressableButton : MonoBehaviour, IDelayedExecListene
 
 	protected void OnTriggerEnter(Collider collider)
 	{
-		if (!base.enabled || !(touchTime + delayBetweenSuccessfulPresses < Time.time))
+		if (!enabled || !(touchTime + delayBetweenSuccessfulPresses < Time.time))
 		{
 			return;
 		}

@@ -177,7 +177,7 @@ public class CustomMapDonationBooth : MonoBehaviour
 	{
 		return $"mod.{modId}.{size switch
 		{
-			DonationSize.Small => smallOfferSuffix, 
+			DonationSize.Small => (object)smallOfferSuffix, 
 			DonationSize.Medium => mediumOfferSuffix, 
 			_ => largeOfferSuffix, 
 		}}";
@@ -297,7 +297,7 @@ public class CustomMapDonationBooth : MonoBehaviour
 		}
 		offersState = OffersState.Loading;
 		storefrontAttempts++;
-		if (!MothershipClientApiUnity.GetStorefront(new string[0], delegate(MothershipGetStorefrontResponse Response)
+		if (!MothershipClientApiUnity.GetStorefront(new string[0], (MothershipGetStorefrontResponse Response) =>
 		{
 			if (!this.IsNull())
 			{
@@ -357,12 +357,12 @@ public class CustomMapDonationBooth : MonoBehaviour
 				}
 				offersState = OffersState.Loaded;
 				storefrontAttempts = 0;
-				if (base.isActiveAndEnabled)
+				if (isActiveAndEnabled)
 				{
 					ApplyOfferAvailability();
 				}
 			}
-		}, delegate(MothershipError Error, int StatusCode)
+		}, (MothershipError Error, int StatusCode) =>
 		{
 			if (!this.IsNull())
 			{
@@ -380,7 +380,7 @@ public class CustomMapDonationBooth : MonoBehaviour
 		offersState = OffersState.Failed;
 		SetAllButtonsInteractable(interactable: false);
 		ResetAllButtonLabels();
-		if (storefrontAttempts < maxStorefrontAttempts && base.isActiveAndEnabled)
+		if (storefrontAttempts < maxStorefrontAttempts && isActiveAndEnabled)
 		{
 			retryCoroutine = StartCoroutine(RetryLoadOffers());
 		}
@@ -404,7 +404,7 @@ public class CustomMapDonationBooth : MonoBehaviour
 
 	private void FetchBalanceAndConfirm(string offerName, DonationOffer offer)
 	{
-		if (!MothershipClientApiUnity.GetUserInventory(delegate(MothershipGetInventoryResponse Result)
+		if (!MothershipClientApiUnity.GetUserInventory((MothershipGetInventoryResponse Result) =>
 		{
 			if (!this.IsNull())
 			{
@@ -434,7 +434,7 @@ public class CustomMapDonationBooth : MonoBehaviour
 				}
 				RequestConsent(offerName, offer, list);
 			}
-		}, delegate(MothershipError Error, int StatusCode)
+		}, (MothershipError Error, int StatusCode) =>
 		{
 			if (!this.IsNull())
 			{
@@ -454,14 +454,14 @@ public class CustomMapDonationBooth : MonoBehaviour
 			FinishDonation();
 			return;
 		}
-		ConsentScreen.StartConsentFlow(offer.DisplayName.IsNullOrEmpty() ? "Donation" : offer.DisplayName, consentCosts, delegate(bool Consented, Action<string> AsyncWorkComplete)
+		ConsentScreen.StartConsentFlow(offer.DisplayName.IsNullOrEmpty() ? "Donation" : offer.DisplayName, consentCosts, (bool Consented, Action<string> AsyncWorkComplete) =>
 		{
 			if (!Consented)
 			{
 				AsyncWorkComplete("");
 				FinishDonation();
 			}
-			else if (!MothershipClientApiUnity.PurchaseOffer(offer.DisplayId, offer.OfferId, offer.DisplayIndex, delegate(MothershipPurchaseOfferResponse Response)
+			else if (!MothershipClientApiUnity.PurchaseOffer(offer.DisplayId, offer.OfferId, offer.DisplayIndex, (MothershipPurchaseOfferResponse Response) =>
 			{
 				GeodeAtm.InvalidateGeodeBalance();
 				AsyncWorkComplete("Thank you for your donation!");
@@ -471,7 +471,7 @@ public class CustomMapDonationBooth : MonoBehaviour
 					FinishDonation();
 					onDonationComplete?.Invoke();
 				}
-			}, delegate(MothershipError Error, int StatusCode)
+			}, (MothershipError Error, int StatusCode) =>
 			{
 				Debug.LogError("[CustomMapDonationBooth] Donation failed: " + Error.Name + ": " + Error.Message + " " + $"{Error.MothershipErrorCode} Http Status: {StatusCode} Offer: {offerName} " + "Trace ID: " + Error.TraceId + " Session ID: " + MothershipClientApiUnity.SessionId);
 				AsyncWorkComplete("Donation Failed: " + Error.MothershipErrorCode + ": " + Error.Message);

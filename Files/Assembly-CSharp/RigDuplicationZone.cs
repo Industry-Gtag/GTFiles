@@ -54,12 +54,12 @@ public class RigDuplicationZone : RigDisplacementZone
 	{
 		if (seeSwapFromZone == null)
 		{
-			Debug.LogError("RigDuplicationZone doesn't have an other zone!", base.gameObject);
+			Debug.LogError("RigDuplicationZone doesn't have an other zone!", gameObject);
 			return Vector3.zero;
 		}
 		if (seeSwapFromZone.localPlayerInZone)
 		{
-			return seeSwapFromZone.transform.TransformPoint(base.transform.InverseTransformPoint(undisplacedPosition)) - undisplacedPosition;
+			return seeSwapFromZone.transform.TransformPoint(transform.InverseTransformPoint(undisplacedPosition)) - undisplacedPosition;
 		}
 		return Vector3.zero;
 	}

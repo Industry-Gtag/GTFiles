@@ -335,7 +335,7 @@ public class GorillaScoreBoard : MonoBehaviour
 
 	private void CheckZoneForControls()
 	{
-		ZoneDef zoneDef = ZoneGraphBSP.Instance.FindZoneAtPoint(base.transform.position);
+		ZoneDef zoneDef = ZoneGraphBSP.Instance.FindZoneAtPoint(transform.position);
 		allowWeatherControls = false;
 		for (int i = 0; i < allowedWeatherControlZones.Length; i++)
 		{

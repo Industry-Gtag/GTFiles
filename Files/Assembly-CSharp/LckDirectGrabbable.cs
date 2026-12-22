@@ -35,7 +35,7 @@ public class LckDirectGrabbable : MonoBehaviour, IGorillaGrabable
 		{
 			return Vector3.zero;
 		}
-		return base.transform.InverseTransformPoint(grabber.transform.position);
+		return transform.InverseTransformPoint(grabber.transform.position);
 	}
 
 	public bool CanBeGrabbed(GorillaGrabber grabber)
@@ -49,7 +49,7 @@ public class LckDirectGrabbable : MonoBehaviour, IGorillaGrabable
 
 	public void OnGrabbed(GorillaGrabber grabber, out Transform grabbedTransform, out Vector3 localGrabbedPosition)
 	{
-		if (!base.isActiveAndEnabled)
+		if (!isActiveAndEnabled)
 		{
 			_grabber = null;
 			grabbedTransform = grabber.transform;
@@ -70,7 +70,7 @@ public class LckDirectGrabbable : MonoBehaviour, IGorillaGrabable
 		_grabber = grabber;
 		GtColliderTriggerProcessor.CurrentGrabbedHand = grabber.XrNode;
 		GtColliderTriggerProcessor.IsGrabbingTablet = true;
-		grabbedTransform = base.transform;
+		grabbedTransform = transform;
 		localGrabbedPosition = GetLocalGrabbedPosition(_grabber);
 		target.SetParent(grabber.transform, worldPositionStays: true);
 		onGrabbed?.Invoke();
@@ -88,7 +88,7 @@ public class LckDirectGrabbable : MonoBehaviour, IGorillaGrabable
 
 	public void ForceGrab(GorillaGrabber grabber)
 	{
-		grabber.Inject(base.transform, GetLocalGrabbedPosition(grabber));
+		grabber.Inject(transform, GetLocalGrabbedPosition(grabber));
 	}
 
 	public void ForceRelease()

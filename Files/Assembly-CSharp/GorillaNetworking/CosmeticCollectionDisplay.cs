@@ -352,7 +352,7 @@ public class CosmeticCollectionDisplay : MonoBehaviour
 		}
 		AsyncOperationHandle<GameObject> item = prefabAssetRef.InstantiateAsync(anchor);
 		loadOps.Add(item);
-		item.Completed += delegate(AsyncOperationHandle<GameObject> handle)
+		item.Completed += (AsyncOperationHandle<GameObject> handle) =>
 		{
 			if (handle.Status == AsyncOperationStatus.Succeeded)
 			{

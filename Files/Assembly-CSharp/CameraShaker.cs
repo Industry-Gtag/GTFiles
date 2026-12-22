@@ -73,7 +73,7 @@ public class CameraShaker : MonoBehaviour
 		magnitude = _magnitude;
 		freqRange = _freqRange;
 		rollOff = _rollOff;
-		if (!rumbling && (source == null || (base.transform.position - source.transform.position).sqrMagnitude < distance * distance))
+		if (!rumbling && (source == null || (transform.position - source.transform.position).sqrMagnitude < distance * distance))
 		{
 			StartCoroutine(crRumble());
 		}
@@ -106,7 +106,7 @@ public class CameraShaker : MonoBehaviour
 			{
 				vector *= (stopTime - Time.time) / duration;
 			}
-			base.transform.localPosition += vector;
+			transform.localPosition += vector;
 			yield return new WaitForSeconds(UnityEngine.Random.Range(freqRange.x, freqRange.y));
 		}
 		rumbling = false;

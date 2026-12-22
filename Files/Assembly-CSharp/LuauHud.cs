@@ -36,7 +36,7 @@ public class LuauHud : MonoBehaviour
 	{
 		if (_instance != null && _instance != this)
 		{
-			Object.Destroy(base.gameObject);
+			Object.Destroy(gameObject);
 			return;
 		}
 		_instance = this;

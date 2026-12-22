@@ -264,7 +264,7 @@ public class BezierSpline : MonoBehaviour
 			t -= (float)num;
 			num *= 3;
 		}
-		return base.transform.TransformPoint(Bezier.GetPoint(points[num], points[num + 1], points[num + 2], points[num + 3], t));
+		return transform.TransformPoint(Bezier.GetPoint(points[num], points[num + 1], points[num + 2], points[num + 3], t));
 	}
 
 	public Vector3 GetPointLocal(float t)
@@ -300,7 +300,7 @@ public class BezierSpline : MonoBehaviour
 			t -= (float)num;
 			num *= 3;
 		}
-		return base.transform.TransformPoint(Bezier.GetFirstDerivative(points[num], points[num + 1], points[num + 2], points[num + 3], t)) - base.transform.position;
+		return transform.TransformPoint(Bezier.GetFirstDerivative(points[num], points[num + 1], points[num + 2], points[num + 3], t)) - transform.position;
 	}
 
 	public Vector3 GetDirection(float t, bool ConstantVelocity)

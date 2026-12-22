@@ -135,7 +135,7 @@ public class GreyZoneManager : MonoBehaviourPun, IPunObservable, IInRoomCallback
 		{
 			if (PhotonNetwork.InRoom)
 			{
-				return base.photonView.IsMine;
+				return photonView.IsMine;
 			}
 			return true;
 		}
@@ -475,7 +475,15 @@ public class GreyZoneManager : MonoBehaviourPun, IPunObservable, IInRoomCallback
 		if (greyZoneActive)
 		{
 			summoningProgress = 1f;
-			double num = ((photonConnectedDuringActivation && PhotonNetwork.InRoom) ? PhotonNetwork.Time : ((photonConnectedDuringActivation || PhotonNetwork.InRoom) ? (-100.0) : ((double)Time.time)));
+			double num;
+			if (photonConnectedDuringActivation && PhotonNetwork.InRoom)
+			{
+				num = PhotonNetwork.Time;
+			}
+			else
+			{
+				num = ((photonConnectedDuringActivation || PhotonNetwork.InRoom) ? (-100.0) : ((double)Time.time));
+			}
 			if (num > greyZoneActivationTime + (double)greyZoneActiveDuration || num < greyZoneActivationTime - 10.0)
 			{
 				DeactivateGreyZoneAuthority();

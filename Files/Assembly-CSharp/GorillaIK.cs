@@ -120,7 +120,7 @@ public class GorillaIK : MonoBehaviour
 	{
 		if (bodyBone == null)
 		{
-			base.enabled = false;
+			enabled = false;
 			return;
 		}
 		bodyInitialRot = bodyBone.localRotation;

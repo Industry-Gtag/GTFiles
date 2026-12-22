@@ -519,9 +519,9 @@ public class EdMeshCombinerPrefab : MonoBehaviour
 					Mesh mesh;
 					if (combinerInfo.isSkinnedMesh)
 					{
-						SkinnedMeshRenderer obj2 = (SkinnedMeshRenderer)combinerInfo.renderer;
+						SkinnedMeshRenderer skinnedMeshRenderer3 = (SkinnedMeshRenderer)combinerInfo.renderer;
 						mesh = new Mesh();
-						obj2.BakeMesh(mesh, useScale: true);
+						skinnedMeshRenderer3.BakeMesh(mesh, useScale: true);
 					}
 					else
 					{
@@ -558,8 +558,8 @@ public class EdMeshCombinerPrefab : MonoBehaviour
 				GTVertexDataStreams_Descriptors.DoSetVertexBufferParams(ref writeData, num6);
 				writeData.SetIndexBufferParams(num7, indexFormat);
 				writeData.subMeshCount = 1;
-				NativeArray<int> idxDst = default(NativeArray<int>);
-				NativeArray<ushort> idxDst2 = default(NativeArray<ushort>);
+				NativeArray<int> idxDst = default;
+				NativeArray<ushort> idxDst2 = default;
 				if (indexFormat == IndexFormat.UInt32)
 				{
 					idxDst = writeData.GetIndexData<int>();

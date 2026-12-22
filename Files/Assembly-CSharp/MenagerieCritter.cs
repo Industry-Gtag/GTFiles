@@ -80,7 +80,7 @@ public class MenagerieCritter : MonoBehaviour, IHoldableObject, IEyeScannable
 
 	public bool TwoHanded => false;
 
-	int IEyeScannable.scannableId => base.gameObject.GetInstanceID();
+	int IEyeScannable.scannableId => gameObject.GetInstanceID();
 
 	Vector3 IEyeScannable.Position => bodyCollider.bounds.center;
 
@@ -154,7 +154,7 @@ public class MenagerieCritter : MonoBehaviour, IHoldableObject, IEyeScannable
 			grabbedFX.SetActive(value: true);
 		}
 		EquipmentInteractor.instance.UpdateHandEquipment(this, isHeldLeftHand);
-		base.transform.parent = grabbingHand.transform;
+		transform.parent = grabbingHand.transform;
 		isHeld = true;
 		heldBy = grabbingHand;
 		OnDataChange?.Invoke();
@@ -189,9 +189,9 @@ public class MenagerieCritter : MonoBehaviour, IHoldableObject, IEyeScannable
 
 	public void ResetToTransform()
 	{
-		base.transform.parent = _slot.transform;
-		base.transform.localPosition = Vector3.zero;
-		base.transform.localRotation = quaternion.identity;
+		transform.parent = _slot.transform;
+		transform.localPosition = Vector3.zero;
+		transform.localRotation = quaternion.identity;
 	}
 
 	public void DropItemCleanup()

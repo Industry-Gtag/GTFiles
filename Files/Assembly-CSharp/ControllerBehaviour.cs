@@ -209,7 +209,7 @@ public class ControllerBehaviour : MonoBehaviour, IBuildValidation
 	{
 		if (Instance != null)
 		{
-			Debug.LogError("[CONTROLLER_BEHAVIOUR] Trying to create new singleton but one already exists", base.gameObject);
+			Debug.LogError("[CONTROLLER_BEHAVIOUR] Trying to create new singleton but one already exists", gameObject);
 			Object.DestroyImmediate(this);
 		}
 		else

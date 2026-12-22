@@ -251,12 +251,12 @@ public class GameAgent : MonoBehaviour, IGameEntityComponent
 	{
 		if (!disableNetworkSync)
 		{
-			if ((base.transform.position - position).sqrMagnitude > networkPositionCorrectionDist * networkPositionCorrectionDist && navAgent != null)
+			if ((transform.position - position).sqrMagnitude > networkPositionCorrectionDist * networkPositionCorrectionDist && navAgent != null)
 			{
 				navAgent.Warp(position);
 				navAgent.destination = lastReceivedDest;
 			}
-			base.transform.rotation = rotation;
+			transform.rotation = rotation;
 			if (rigidBody != null)
 			{
 				rigidBody.rotation = rotation;

@@ -132,7 +132,7 @@ public class GorillaHandClimber : MonoBehaviour
 		{
 			return potentialClimbables[0];
 		}
-		Vector3 position = base.transform.position;
+		Vector3 position = transform.position;
 		Bounds bounds = col.bounds;
 		float num = 0.15f;
 		GorillaClimbable result = null;

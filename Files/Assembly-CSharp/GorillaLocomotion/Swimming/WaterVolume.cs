@@ -115,7 +115,7 @@ public class WaterVolume : BaseGuidedRefTargetMono, ITickSystemTick
 
 	public bool GetSurfaceQueryForPoint(Vector3 point, out SurfaceQuery result, bool debugDraw = false)
 	{
-		result = default(SurfaceQuery);
+		result = default;
 		if (!isStationary)
 		{
 			float num = float.MinValue;
@@ -293,7 +293,7 @@ public class WaterVolume : BaseGuidedRefTargetMono, ITickSystemTick
 		{
 			return Physics.Raycast(new Ray(origin, direction), out hit, distance, layerMask, QueryTriggerInteraction.Collide);
 		}
-		hit = default(RaycastHit);
+		hit = default;
 		return false;
 	}
 
@@ -330,7 +330,7 @@ public class WaterVolume : BaseGuidedRefTargetMono, ITickSystemTick
 		if (volumeColliders == null || volumeColliders.Count < 1)
 		{
 			volumeColliders = new List<Collider>();
-			volumeColliders.Add(base.gameObject.GetComponent<Collider>());
+			volumeColliders.Add(gameObject.GetComponent<Collider>());
 		}
 		float num = float.MinValue;
 		float num2 = float.MaxValue;
@@ -459,15 +459,13 @@ public class WaterVolume : BaseGuidedRefTargetMono, ITickSystemTick
 			else
 			{
 				persistentCollider.surfaceDetected = false;
-				persistentCollider.lastSurfaceQuery = default(SurfaceQuery);
+				persistentCollider.lastSurfaceQuery = default;
 			}
 		}
 		if (persistentCollider.surfaceDetected)
 		{
-			Vector3 obj = ((persistentCollider.collider is MeshCollider) ? persistentCollider.collider.ClosestPointOnBounds(position + Vector3.down * 10f) : persistentCollider.collider.ClosestPoint(position + Vector3.down * 10f));
-			bool flag2 = obj.y < persistentCollider.lastSurfaceQuery.surfacePoint.y;
-			Vector3 obj2 = ((persistentCollider.collider is MeshCollider) ? persistentCollider.collider.ClosestPointOnBounds(position + Vector3.up * 10f) : persistentCollider.collider.ClosestPoint(position + Vector3.up * 10f));
-			bool flag3 = obj2.y > persistentCollider.lastSurfaceQuery.surfacePoint.y - persistentCollider.lastSurfaceQuery.maxDepth;
+			bool flag2 = ((persistentCollider.collider is MeshCollider) ? persistentCollider.collider.ClosestPointOnBounds(position + Vector3.down * 10f) : persistentCollider.collider.ClosestPoint(position + Vector3.down * 10f)).y < persistentCollider.lastSurfaceQuery.surfacePoint.y;
+			bool flag3 = ((persistentCollider.collider is MeshCollider) ? persistentCollider.collider.ClosestPointOnBounds(position + Vector3.up * 10f) : persistentCollider.collider.ClosestPoint(position + Vector3.up * 10f)).y > persistentCollider.lastSurfaceQuery.surfacePoint.y - persistentCollider.lastSurfaceQuery.maxDepth;
 			persistentCollider.inWater = flag2 & flag3;
 		}
 		else
@@ -559,9 +557,9 @@ public class WaterVolume : BaseGuidedRefTargetMono, ITickSystemTick
 		if ((!persistentCollider.overrideBoundingRadius) ? ((persistentCollider.collider.ClosestPointOnBounds(vector) - vector).sqrMagnitude < 0.001f) : ((persistentCollider.collider.transform.position - vector).sqrMagnitude < persistentCollider.boundingRadiusOverride * persistentCollider.boundingRadiusOverride))
 		{
 			float num = Mathf.Max(waterParams.minDistanceBetweenRipples, waterParams.defaultDistanceBetweenRipples * (persistentCollider.lastRippleScale / waterParams.rippleEffectScale));
-			bool num2 = (persistentCollider.lastRipplePosition - vector).sqrMagnitude > num * num;
-			bool flag2 = currentTime - persistentCollider.lastRippleTime > waterParams.minTimeBetweenRipples;
-			if (num2 | flag2)
+			bool flag2 = (persistentCollider.lastRipplePosition - vector).sqrMagnitude > num * num;
+			bool flag3 = currentTime - persistentCollider.lastRippleTime > waterParams.minTimeBetweenRipples;
+			if (flag2 | flag3)
 			{
 				persistentCollider.PlayRippleEffect(waterParams.rippleEffect, persistentCollider.lastSurfaceQuery.surfacePoint, persistentCollider.lastSurfaceQuery.surfaceNormal, waterParams.rippleEffectScale, currentTime, this);
 			}

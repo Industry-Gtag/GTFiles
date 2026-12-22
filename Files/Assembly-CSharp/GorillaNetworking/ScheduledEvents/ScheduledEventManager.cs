@@ -395,7 +395,7 @@ public class ScheduledEventManager : MonoBehaviour, IGorillaSliceableSimple, IIn
 			}
 			else
 			{
-				SetStartState(StartKind.NoEvent, default(PhotonTimestamp));
+				SetStartState(StartKind.NoEvent, default);
 			}
 		}
 		RefreshPhase();
@@ -405,7 +405,7 @@ public class ScheduledEventManager : MonoBehaviour, IGorillaSliceableSimple, IIn
 	{
 		lastKnownState = null;
 		showEndedInRoom = false;
-		SetStartState(StartKind.Unresolved, default(PhotonTimestamp));
+		SetStartState(StartKind.Unresolved, default);
 		RefreshPhase();
 	}
 
@@ -543,11 +543,11 @@ public class ScheduledEventManager : MonoBehaviour, IGorillaSliceableSimple, IIn
 		double num = (double)stream.ReceiveNext();
 		if (!double.IsFinite(num))
 		{
-			SetStartState(StartKind.Unresolved, default(PhotonTimestamp));
+			SetStartState(StartKind.Unresolved, default);
 		}
 		else if (num < 0.0)
 		{
-			SetStartState(StartKind.NoEvent, default(PhotonTimestamp));
+			SetStartState(StartKind.NoEvent, default);
 		}
 		else
 		{

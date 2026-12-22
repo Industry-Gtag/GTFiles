@@ -71,7 +71,7 @@ public class FreeHoverboardManager : NetworkSceneObject
 	{
 		if (!perPlayerData.TryGetValue(actorNumber, out var value))
 		{
-			value = default(DataPerPlayer);
+			value = default;
 			value.Init(actorNumber, freeBoardPool);
 			perPlayerData.Add(actorNumber, value);
 		}

@@ -125,7 +125,7 @@ public class SITouchscreenButton : MonoBehaviour, IClickable
 			}
 			if (_pressSound != null)
 			{
-				GTAudioOneShot.Play(_pressSound, base.transform.position, _pressSoundVolume);
+				GTAudioOneShot.Play(_pressSound, transform.position, _pressSoundVolume);
 			}
 		}
 	}

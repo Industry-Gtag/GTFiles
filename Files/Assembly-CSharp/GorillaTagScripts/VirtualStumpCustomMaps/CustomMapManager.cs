@@ -264,7 +264,7 @@ public class CustomMapManager : MonoBehaviour, IBuildValidation
 		}
 		else if (instance != this)
 		{
-			UnityEngine.Object.Destroy(base.gameObject);
+			UnityEngine.Object.Destroy(gameObject);
 		}
 	}
 
@@ -320,7 +320,7 @@ public class CustomMapManager : MonoBehaviour, IBuildValidation
 			GTDev.LogError("[CustomMapManager::Start] \"Default Teleporter\" property is invalid.");
 		}
 		inVStumpOrVHallway = false;
-		base.gameObject.SetActive(value: false);
+		gameObject.SetActive(value: false);
 	}
 
 	private void OnDestroy()
@@ -840,8 +840,32 @@ public class CustomMapManager : MonoBehaviour, IBuildValidation
 		if (!exitVirtualStumpPending)
 		{
 			RestorePreVStumpGamemode(applyTeleporterReturnMode: false);
+			if (!unloadInProgress && (IsLoading() || CustomMapLoader.IsMapLoaded()))
+			{
+				GTDev.Log("[CustomMapManager::ExitVHallway] Player left with a map loading, cancelling it.");
+				if (!UnloadMap(returnToSinglePlayerIfInPublic: false))
+				{
+					ResetModFileProgressTracking();
+					BroadcastMapLoadProgress(MapLoadStatus.None, 0, "");
+				}
+			}
+			if (unloadInProgress && instance.gameObject.activeInHierarchy)
+			{
+				instance.StartCoroutine(DeactivateVStumpRootAfterUnload());
+				return;
+			}
 		}
 		DeactivateVStumpRoot("Player left the VStump hallway");
+	}
+
+	private static IEnumerator DeactivateVStumpRootAfterUnload()
+	{
+		while (unloadInProgress)
+		{
+			yield return null;
+		}
+		yield return null;
+		DeactivateVStumpRoot("Map unload finished after the player left the VStump hallway");
 	}
 
 	public static bool IsInFeaturedMode()
@@ -1618,7 +1642,7 @@ public class CustomMapManager : MonoBehaviour, IBuildValidation
 			CustomGameMode.StopScript();
 		}
 		customMapDefaultZoneShaderSettingsInitialized = false;
-		customMapDefaultZoneShaderProperties = default(CMSZoneShaderSettings.CMSZoneShaderProperties);
+		customMapDefaultZoneShaderProperties = default;
 		loadedCustomMapDefaultZoneShaderSettings = null;
 		if (hasInstance)
 		{
@@ -1771,6 +1795,7 @@ public class CustomMapManager : MonoBehaviour, IBuildValidation
 		{
 			return;
 		}
+		ActivateVStumpRoot();
 		loadInProgress = true;
 		loadingMapId = modId;
 		pendingMapLoadSource = loadSource;
@@ -2197,13 +2222,21 @@ public class CustomMapManager : MonoBehaviour, IBuildValidation
 					components4[m].OnTriggerEnter(headCollider);
 				}
 			}
-			WaterVolume[] components5 = collider.gameObject.GetComponents<WaterVolume>();
+			ForceDisableHoverboardTrigger[] components5 = collider.gameObject.GetComponents<ForceDisableHoverboardTrigger>();
 			for (int n = 0; n < components5.Length; n++)
 			{
 				if (components5[n] != null)
 				{
-					components5[n].OnTriggerEnter(bodyCollider);
 					components5[n].OnTriggerEnter(headCollider);
+				}
+			}
+			WaterVolume[] components6 = collider.gameObject.GetComponents<WaterVolume>();
+			for (int num = 0; num < components6.Length; num++)
+			{
+				if (components6[num] != null)
+				{
+					components6[num].OnTriggerEnter(bodyCollider);
+					components6[num].OnTriggerEnter(headCollider);
 				}
 			}
 		}

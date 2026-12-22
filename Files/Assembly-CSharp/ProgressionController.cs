@@ -171,7 +171,7 @@ public class ProgressionController : MonoBehaviour
 	{
 		if ((bool)_gInstance)
 		{
-			Debug.LogError("Duplicate ProgressionController detected. Destroying self.", base.gameObject);
+			Debug.LogError("Duplicate ProgressionController detected. Destroying self.", gameObject);
 			UnityEngine.Object.Destroy(this);
 			return;
 		}

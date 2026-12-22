@@ -16,7 +16,7 @@ public class LocalizationTextSyncer : MonoBehaviour
 
 		public bool GetOverrideForLanguage(out LocalisationFontPair fontData)
 		{
-			fontData = default(LocalisationFontPair);
+			fontData = default;
 			for (int i = 0; i < _fontOverrides.Count; i++)
 			{
 				if (_fontOverrides[i].ContainsLocale(LocalisationManager.CurrentLanguage))
@@ -103,7 +103,7 @@ public class LocalizationTextSyncer : MonoBehaviour
 
 	private bool TryGetFontDataOverride(out LocalisationFontPair fontDataOverride)
 	{
-		fontDataOverride = default(LocalisationFontPair);
+		fontDataOverride = default;
 		for (int i = 0; i < _universalFontOverrides.Count; i++)
 		{
 			if (_universalFontOverrides[i].ContainsLocale(LocalisationManager.CurrentLanguage))

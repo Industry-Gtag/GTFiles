@@ -34,7 +34,7 @@ public class CosmeticsProximityReactorManager : MonoBehaviour, IGorillaSliceable
 	{
 		if (_instance != null && _instance != this)
 		{
-			UnityEngine.Object.Destroy(base.gameObject);
+			UnityEngine.Object.Destroy(gameObject);
 		}
 		else
 		{
@@ -152,7 +152,7 @@ public class CosmeticsProximityReactorManager : MonoBehaviour, IGorillaSliceable
 					continue;
 				}
 				bool flag = false;
-				Vector3 contact = default(Vector3);
+				Vector3 contact = default;
 				VRRig sourceRig = null;
 				for (int k = 0; k < gorillaBodyPart.Count; k++)
 				{
@@ -172,7 +172,7 @@ public class CosmeticsProximityReactorManager : MonoBehaviour, IGorillaSliceable
 				}
 				if (flag)
 				{
-					cosmeticsProximityReactor.WhileSourceBelow(contact, CosmeticsProximityReactor.GorillaBodyPart.HandLeft | CosmeticsProximityReactor.GorillaBodyPart.HandRight | CosmeticsProximityReactor.GorillaBodyPart.Mouth, sourceRig);
+					cosmeticsProximityReactor.WhileSourceBelow(contact, CosmeticsProximityReactor.GorillaBodyPart.HandLeft | CosmeticsProximityReactor.GorillaBodyPart.HandRight | CosmeticsProximityReactor.GorillaBodyPart.Mouth | CosmeticsProximityReactor.GorillaBodyPart.TopOfHead, sourceRig);
 				}
 				else
 				{
@@ -279,7 +279,7 @@ public class CosmeticsProximityReactorManager : MonoBehaviour, IGorillaSliceable
 	private bool TryFindAnyCosmeticPartner(CosmeticsProximityReactor a, out CosmeticsProximityReactor partner, out Vector3 contact)
 	{
 		partner = null;
-		contact = default(Vector3);
+		contact = default;
 		IReadOnlyList<string> types = a.GetTypes();
 		for (int i = 0; i < types.Count; i++)
 		{

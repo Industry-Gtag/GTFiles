@@ -567,7 +567,7 @@ public class CosmeticSwapper : MonoBehaviour, ITickSystemTick, ISpawnable
 				isAtFinalCosmeticStep = false;
 			}
 		}
-		if (!HasPendingRestore && !base.isActiveAndEnabled)
+		if (!HasPendingRestore && !isActiveAndEnabled)
 		{
 			TickSystem<object>.RemoveTickCallback(this);
 		}

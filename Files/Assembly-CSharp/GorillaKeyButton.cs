@@ -33,20 +33,11 @@ public abstract class GorillaKeyButton<TBinding> : MonoBehaviour where TBinding 
 	public UnityEvent<TBinding> OnKeyButtonPressed = new UnityEvent<TBinding>();
 
 	[Header("Key Press")]
-	[Tooltip("Ignore new presses until the hand that pressed the key leaves it, so resting a hand on a key or brushing past doesn't type twice")]
-	public bool requireReleaseBeforeRepress;
+	[Tooltip("Optional\nCooldown, release and travel settings, shared between keys. Without it the key can be pressed again right away and doesn't move")]
+	public GorillaKeyPressSettings PressSettings;
 
-	[Tooltip("Seconds after a hand press before the key can be pressed again (real time, so hitches can't skip it)")]
-	public float pressCooldown;
-
-	[Tooltip("Seconds a hand has to stay out of the key before the next press counts, so a hand on the edge of the key flickering out and back in doesn't type twice")]
-	public float releaseDebounce = 0.05f;
-
-	[Tooltip("Local offset the key moves by while pressed, e.g. (0, -0.01, 0). Zero leaves the key where it is")]
-	public Vector3 pressTravel = Vector3.zero;
-
-	[Tooltip("Seconds the key takes to move down or back up")]
-	public float pressTravelTime = 0.05f;
+	[Tooltip("Use the press settings' fast repeat cooldown, for keys pressed many times in a row, e.g. delete")]
+	public bool fastRepeat;
 
 	public bool testClick;
 
@@ -86,6 +77,34 @@ public abstract class GorillaKeyButton<TBinding> : MonoBehaviour where TBinding 
 		}
 	}
 
+	private bool RequireReleaseBeforeRepress
+	{
+		get
+		{
+			if (PressSettings != null)
+			{
+				return PressSettings.requireReleaseBeforeRepress;
+			}
+			return false;
+		}
+	}
+
+	private float PressCooldown
+	{
+		get
+		{
+			if (PressSettings == null)
+			{
+				return 0f;
+			}
+			if (!fastRepeat)
+			{
+				return PressSettings.pressCooldown;
+			}
+			return PressSettings.fastRepeatPressCooldown;
+		}
+	}
+
 	private void Awake()
 	{
 		if (ButtonRenderer == null)
@@ -93,7 +112,7 @@ public abstract class GorillaKeyButton<TBinding> : MonoBehaviour where TBinding 
 			ButtonRenderer = GetComponent<Renderer>();
 		}
 		propBlock = new MaterialPropertyBlock();
-		restLocalPosition = base.transform.localPosition;
+		restLocalPosition = transform.localPosition;
 	}
 
 	private void OnEnable()
@@ -114,7 +133,7 @@ public abstract class GorillaKeyButton<TBinding> : MonoBehaviour where TBinding 
 		if (pressTravelRoutine != null)
 		{
 			pressTravelRoutine = null;
-			base.transform.localPosition = restLocalPosition;
+			transform.localPosition = restLocalPosition;
 		}
 		OnDisableEvents();
 	}
@@ -133,14 +152,14 @@ public abstract class GorillaKeyButton<TBinding> : MonoBehaviour where TBinding 
 	private void OnTriggerEnter(Collider collider)
 	{
 		GorillaTriggerColliderHandIndicator componentInParent = collider.GetComponentInParent<GorillaTriggerColliderHandIndicator>();
-		if (!componentInParent || (requireReleaseBeforeRepress && IsHeldDown()))
+		if (!componentInParent || (RequireReleaseBeforeRepress && IsHeldDown()))
 		{
 			return;
 		}
 		double realtimeSinceStartupAsDouble = Time.realtimeSinceStartupAsDouble;
-		if (Time.frameCount != lastHandPressFrame && !(realtimeSinceStartupAsDouble - lastHandPressTime < (double)pressCooldown))
+		if (Time.frameCount != lastHandPressFrame && !(realtimeSinceStartupAsDouble - lastHandPressTime < (double)PressCooldown))
 		{
-			if (requireReleaseBeforeRepress && realtimeSinceStartupAsDouble - lastReleaseTime < (double)releaseDebounce)
+			if (RequireReleaseBeforeRepress && realtimeSinceStartupAsDouble - lastReleaseTime < (double)PressSettings.releaseDebounce)
 			{
 				pressingCollider = collider;
 				return;
@@ -202,7 +221,7 @@ public abstract class GorillaKeyButton<TBinding> : MonoBehaviour where TBinding 
 
 	public virtual void PressButtonColorUpdate()
 	{
-		if (base.gameObject.activeInHierarchy && !(ButtonRenderer == null) && !(ButtonColorSettings == null))
+		if (gameObject.activeInHierarchy && !(ButtonRenderer == null) && !(ButtonColorSettings == null))
 		{
 			if (pressColorRoutine != null)
 			{
@@ -282,7 +301,7 @@ public abstract class GorillaKeyButton<TBinding> : MonoBehaviour where TBinding 
 
 	private void PressButtonTravel()
 	{
-		if (!(pressTravel == Vector3.zero) && base.gameObject.activeInHierarchy)
+		if (!(PressSettings == null) && !(PressSettings.pressTravel == Vector3.zero) && gameObject.activeInHierarchy)
 		{
 			if (pressTravelRoutine != null)
 			{
@@ -294,8 +313,8 @@ public abstract class GorillaKeyButton<TBinding> : MonoBehaviour where TBinding 
 
 	private IEnumerator PressTravelRoutine()
 	{
-		Vector3 pressedLocalPosition = restLocalPosition + pressTravel;
-		yield return MoveKey(base.transform.localPosition, pressedLocalPosition);
+		Vector3 pressedLocalPosition = restLocalPosition + PressSettings.pressTravel;
+		yield return MoveKey(transform.localPosition, pressedLocalPosition);
 		float releaseTime = Time.time + PressedTime;
 		while (Time.time < releaseTime || IsHeldDown())
 		{
@@ -307,12 +326,12 @@ public abstract class GorillaKeyButton<TBinding> : MonoBehaviour where TBinding 
 
 	private IEnumerator MoveKey(Vector3 from, Vector3 to)
 	{
-		float duration = Mathf.Max(0.001f, pressTravelTime);
+		float duration = Mathf.Max(0.001f, PressSettings.pressTravelTime);
 		for (float t = 0f; t < duration; t += Time.deltaTime)
 		{
-			base.transform.localPosition = Vector3.Lerp(from, to, t / duration);
+			transform.localPosition = Vector3.Lerp(from, to, t / duration);
 			yield return null;
 		}
-		base.transform.localPosition = to;
+		transform.localPosition = to;
 	}
 }

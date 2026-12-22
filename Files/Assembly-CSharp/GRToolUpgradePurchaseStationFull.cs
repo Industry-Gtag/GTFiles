@@ -216,7 +216,7 @@ public class GRToolUpgradePurchaseStationFull : MonoBehaviour, ITickSystemTick
 	public void HideOrShowTextBasedOnLocalPlayerDistance()
 	{
 		Vector3 position = GRPlayer.Get(VRRig.LocalRig).transform.position;
-		Vector3 position2 = base.transform.position;
+		Vector3 position2 = transform.position;
 		float num = (currentlyShowingText ? 8f : 6f);
 		bool flag = (position - position2).sqrMagnitude < num * num;
 		if (flag != currentlyShowingText)
@@ -946,7 +946,15 @@ public class GRToolUpgradePurchaseStationFull : MonoBehaviour, ITickSystemTick
 		}
 		GRToolUpgradePurchaseStationMagnetPoint component2 = entity.GetComponent<GRToolUpgradePurchaseStationMagnetPoint>();
 		GameDockable component3 = entity.GetComponent<GameDockable>();
-		Transform dock = ((component2 != null) ? component2.magnetAttachTransform : ((component3 != null) ? component3.dockablePoint : entity.transform));
+		Transform dock;
+		if (component2 != null)
+		{
+			dock = component2.magnetAttachTransform;
+		}
+		else
+		{
+			dock = ((component3 != null) ? component3.dockablePoint : entity.transform);
+		}
 		AttachEntityToMagnet_DockGoesToLocation(magnet, entity.transform, dock, new Vector3(0f, -0.03f, 0f));
 		float angle = 0f;
 		float angle2 = 0f;

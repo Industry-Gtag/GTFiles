@@ -26,7 +26,7 @@ public class ArcadeMachineButton : GorillaPressableButton
 
 	private void OnTriggerExit(Collider collider)
 	{
-		if (base.enabled && state && !(collider.GetComponentInParent<GorillaTriggerColliderHandIndicator>() == null))
+		if (enabled && state && !(collider.GetComponentInParent<GorillaTriggerColliderHandIndicator>() == null))
 		{
 			state = false;
 			if (OnStateChange != null)

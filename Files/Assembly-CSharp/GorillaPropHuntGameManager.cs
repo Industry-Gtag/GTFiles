@@ -246,6 +246,18 @@ public sealed class GorillaPropHuntGameManager : GorillaTagManager
 
 	public PropPlacementRB PropDecoyPrefab => m_ph_propDecoyPrefab;
 
+	public static bool IsDesktopViewBlindfolded
+	{
+		get
+		{
+			if (instance != null && instance._ph_blindfold_forCamera_3p != null)
+			{
+				return instance._ph_blindfold_forCamera_3p.activeInHierarchy;
+			}
+			return false;
+		}
+	}
+
 	public float HandFollowDistance => m_ph_hand_follow_distance;
 
 	public bool RoundIsPlaying => _roundIsPlaying;
@@ -404,9 +416,9 @@ public sealed class GorillaPropHuntGameManager : GorillaTagManager
 	{
 		if (NetworkSystem.Instance.IsMasterClient)
 		{
-			bool num = isCurrentlyTag;
+			bool flag = isCurrentlyTag;
 			UpdateState();
-			if (!num && !isCurrentlyTag)
+			if (!flag && !isCurrentlyTag)
 			{
 				UpdateInfectionState();
 			}

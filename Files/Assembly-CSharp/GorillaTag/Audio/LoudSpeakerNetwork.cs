@@ -16,6 +16,8 @@ public class LoudSpeakerNetwork : MonoBehaviour
 	[SerializeField]
 	private int _currentSpeakerActor = -1;
 
+	private GTSpeaker _broadcastingSpeaker;
+
 	public bool ReparentLocalSpeaker = true;
 
 	private RigContainer _rigContainer;
@@ -24,13 +26,98 @@ public class LoudSpeakerNetwork : MonoBehaviour
 
 	private bool _localEchoActive;
 
+	[OnEnterPlay_Set(false)]
+	private static bool s_localEchoSuppressed;
+
+	[OnEnterPlay_Clear]
+	private static readonly HashSet<LoudSpeakerNetwork> s_networksWithLocalEcho = new HashSet<LoudSpeakerNetwork>();
+
 	public AudioSource[] SpeakerSources => _speakerSources;
+
+	public static void SetLocalEchoSuppressed(bool suppressed)
+	{
+		if (s_localEchoSuppressed == suppressed)
+		{
+			return;
+		}
+		s_localEchoSuppressed = suppressed;
+		foreach (LoudSpeakerNetwork item in s_networksWithLocalEcho)
+		{
+			if (item != null)
+			{
+				item.ApplyLocalEchoMode();
+			}
+		}
+	}
+
+	private void SetLocalEchoActive(bool active)
+	{
+		_localEchoActive = active;
+		if (active)
+		{
+			s_networksWithLocalEcho.Add(this);
+		}
+		else
+		{
+			s_networksWithLocalEcho.Remove(this);
+		}
+	}
+
+	private void ApplyLocalEchoMode()
+	{
+		if (_localRecorder != null)
+		{
+			_localRecorder.DebugEchoMode = s_networksWithLocalEcho.Count > 0 && !s_localEchoSuppressed;
+		}
+	}
+
+	private bool TryGetLocalSpeakerTransform(out RigContainer rigContainer, out Transform speakerTransform)
+	{
+		speakerTransform = null;
+		if (!GetParentRigContainer(out rigContainer) && VRRigCache.Instance != null)
+		{
+			rigContainer = VRRigCache.Instance.localRig;
+		}
+		if (rigContainer == null || rigContainer.Voice == null || rigContainer.Voice.SpeakerInUse == null)
+		{
+			return false;
+		}
+		speakerTransform = rigContainer.Voice.SpeakerInUse.transform;
+		return true;
+	}
+
+	private GTSpeaker ResolveBroadcastSpeaker(int actorNumber, out RigContainer playerRig)
+	{
+		_currentSpeakers.RemoveAll((Speaker speaker) => speaker == null);
+		if (VRRigCache.Instance.TryGetVrrig(NetworkSystem.Instance.GetPlayer(actorNumber), out playerRig) && playerRig.Voice != null && playerRig.Voice.SpeakerInUse is GTSpeaker gTSpeaker && gTSpeaker != null)
+		{
+			return gTSpeaker;
+		}
+		for (int num = _currentSpeakers.Count - 1; num >= 0; num--)
+		{
+			if (_currentSpeakers[num] is GTSpeaker result)
+			{
+				return result;
+			}
+		}
+		return null;
+	}
+
+	private static void ReparentSpeaker(RigContainer rigContainer, Transform newParent)
+	{
+		if (!(rigContainer == null) && !(rigContainer.Voice == null) && !(rigContainer.Voice.SpeakerInUse == null) && !(newParent == null))
+		{
+			Transform transform = rigContainer.Voice.SpeakerInUse.transform;
+			transform.SetParent(newParent, worldPositionStays: false);
+			transform.localPosition = Vector3.zero;
+		}
+	}
 
 	private void Awake()
 	{
 		if (_speakerSources == null || _speakerSources.Length == 0)
 		{
-			_speakerSources = base.transform.GetComponentsInChildren<AudioSource>();
+			_speakerSources = transform.GetComponentsInChildren<AudioSource>();
 		}
 		_currentSpeakers = new List<Speaker>();
 	}
@@ -39,7 +126,7 @@ public class LoudSpeakerNetwork : MonoBehaviour
 	{
 		if (GetParentRigContainer(out var rigContainer) && rigContainer.Voice != null)
 		{
-			GTSpeaker gTSpeaker = (GTSpeaker)rigContainer.Voice.SpeakerInUse;
+			GTSpeaker gTSpeaker = rigContainer.Voice.SpeakerInUse as GTSpeaker;
 			if (gTSpeaker != null)
 			{
 				gTSpeaker.AddExternalAudioSources(_speakerSources);
@@ -51,7 +138,7 @@ public class LoudSpeakerNetwork : MonoBehaviour
 	{
 		if (_rigContainer == null)
 		{
-			_rigContainer = base.transform.GetComponentInParent<RigContainer>();
+			_rigContainer = transform.GetComponentInParent<RigContainer>();
 		}
 		rigContainer = _rigContainer;
 		return rigContainer != null;
@@ -72,32 +159,54 @@ public class LoudSpeakerNetwork : MonoBehaviour
 			rigContainer.RemoveLoudSpeakerNetwork(this);
 		}
 		ResetBroadcastState();
+		_currentSpeakers.Clear();
 	}
 
 	private void ResetBroadcastState()
 	{
-		if (GetParentRigContainer(out var rigContainer) && rigContainer.isActiveAndEnabled && rigContainer.Voice != null && rigContainer.Voice.SpeakerInUse != null && rigContainer.Voice.SpeakerInUse.transform.IsChildOf(base.transform))
+		if (GetParentRigContainer(out var rigContainer))
 		{
-			rigContainer.StartCoroutine(RestoreSpeakerParentNextFrame(rigContainer, base.transform));
+			RestoreSpeakerIfUnderThis(rigContainer);
 		}
-		if (_localEchoActive && _localRecorder != null)
+		else
 		{
-			_localRecorder.DebugEchoMode = false;
-		}
-		_localEchoActive = false;
-		if (_currentSpeakerActor == -1)
-		{
-			return;
-		}
-		foreach (Speaker currentSpeaker in _currentSpeakers)
-		{
-			if (currentSpeaker is GTSpeaker gTSpeaker && gTSpeaker != null)
+			if (_localEchoActive && VRRigCache.Instance != null)
 			{
-				gTSpeaker.ToggleAudioSource(toggle: false);
-				gTSpeaker.BroadcastExternal = false;
+				RestoreSpeakerIfUnderThis(VRRigCache.Instance.localRig);
+			}
+			if (_currentSpeakerActor != -1 && VRRigCache.Instance != null && VRRigCache.Instance.TryGetVrrig(NetworkSystem.Instance.GetPlayer(_currentSpeakerActor), out var playerRig))
+			{
+				RestoreSpeakerIfUnderThis(playerRig);
 			}
 		}
-		_currentSpeakerActor = -1;
+		if (_localEchoActive)
+		{
+			SetLocalEchoActive(active: false);
+			ApplyLocalEchoMode();
+		}
+		if (_currentSpeakerActor != -1)
+		{
+			TurnOffBroadcastingSpeaker();
+			_currentSpeakerActor = -1;
+		}
+	}
+
+	private void TurnOffBroadcastingSpeaker()
+	{
+		if (_broadcastingSpeaker != null && _broadcastingSpeaker.IsUsingExternalSources(_speakerSources))
+		{
+			_broadcastingSpeaker.ToggleAudioSource(toggle: false);
+			_broadcastingSpeaker.BroadcastExternal = false;
+		}
+		_broadcastingSpeaker = null;
+	}
+
+	private void RestoreSpeakerIfUnderThis(RigContainer rigContainer)
+	{
+		if (rigContainer != null && rigContainer.isActiveAndEnabled && rigContainer.Voice != null && rigContainer.Voice.SpeakerInUse != null && rigContainer.Voice.SpeakerInUse.transform.IsChildOf(transform))
+		{
+			rigContainer.StartCoroutine(RestoreSpeakerParentNextFrame(rigContainer, transform));
+		}
 	}
 
 	private static IEnumerator RestoreSpeakerParentNextFrame(RigContainer rigContainer, Transform loudSpeaker)
@@ -131,7 +240,7 @@ public class LoudSpeakerNetwork : MonoBehaviour
 	{
 		if (!(player == null) && player.Creator != null)
 		{
-			GorillaTagger.Instance.rigSerializer.BroadcastLoudSpeakerNetwork(toggleBroadcast: true, player.Creator.ActorNumber);
+			GorillaTagger.Instance.rigSerializer.BroadcastLoudSpeakerNetwork(toggleBroadcast: true, player.Creator.ActorNumber, this);
 		}
 	}
 
@@ -145,40 +254,40 @@ public class LoudSpeakerNetwork : MonoBehaviour
 			}
 			if (_localRecorder != null)
 			{
-				_localRecorder.DebugEchoMode = true;
-				_localEchoActive = true;
-				if (ReparentLocalSpeaker)
+				SetLocalEchoActive(active: true);
+				ApplyLocalEchoMode();
+				if (ReparentLocalSpeaker && TryGetLocalSpeakerTransform(out var rigContainer, out var _))
 				{
-					Transform obj = _rigContainer.Voice.SpeakerInUse.transform;
-					obj.transform.SetParent(base.transform, worldPositionStays: false);
-					obj.localPosition = Vector3.zero;
+					ReparentSpeaker(rigContainer, transform);
 				}
 			}
 			return;
 		}
-		using (List<Speaker>.Enumerator enumerator = _currentSpeakers.GetEnumerator())
+		if (_currentSpeakerActor != -1 && _currentSpeakerActor != actorNumber)
 		{
-			if (enumerator.MoveNext())
-			{
-				GTSpeaker obj2 = (GTSpeaker)enumerator.Current;
-				obj2.ToggleAudioSource(toggle: true);
-				obj2.BroadcastExternal = true;
-				if (VRRigCache.Instance.TryGetVrrig(NetworkSystem.Instance.GetPlayer(actorNumber), out var playerRig))
-				{
-					Transform obj3 = playerRig.Voice.SpeakerInUse.transform;
-					obj3.SetParent(base.transform, worldPositionStays: false);
-					obj3.localPosition = Vector3.zero;
-				}
-			}
+			StopBroadcastLoudSpeakerNetwork(_currentSpeakerActor);
 		}
-		_currentSpeakerActor = actorNumber;
+		GTSpeaker gTSpeaker = ResolveBroadcastSpeaker(actorNumber, out var playerRig);
+		if (!(gTSpeaker == null))
+		{
+			if (_broadcastingSpeaker != null && _broadcastingSpeaker != gTSpeaker)
+			{
+				TurnOffBroadcastingSpeaker();
+			}
+			gTSpeaker.SetExternalAudioSources(_speakerSources);
+			gTSpeaker.ToggleAudioSource(toggle: true);
+			gTSpeaker.BroadcastExternal = true;
+			_broadcastingSpeaker = gTSpeaker;
+			ReparentSpeaker(playerRig, transform);
+			_currentSpeakerActor = actorNumber;
+		}
 	}
 
 	public void StopBroadcastSpeakerOutput(VRRig player)
 	{
 		if (!(player == null) && player.Creator != null)
 		{
-			GorillaTagger.Instance.rigSerializer.BroadcastLoudSpeakerNetwork(toggleBroadcast: false, player.Creator.ActorNumber);
+			GorillaTagger.Instance.rigSerializer.BroadcastLoudSpeakerNetwork(toggleBroadcast: false, player.Creator.ActorNumber, this);
 		}
 	}
 
@@ -192,36 +301,20 @@ public class LoudSpeakerNetwork : MonoBehaviour
 			}
 			if (_localRecorder != null)
 			{
-				_localRecorder.DebugEchoMode = false;
-				_localEchoActive = false;
-				if (ReparentLocalSpeaker && GetParentRigContainer(out var rigContainer))
+				SetLocalEchoActive(active: false);
+				ApplyLocalEchoMode();
+				if (ReparentLocalSpeaker && TryGetLocalSpeakerTransform(out var rigContainer, out var speakerTransform) && speakerTransform.IsChildOf(transform))
 				{
-					Transform obj = rigContainer.Voice.SpeakerInUse.transform;
-					obj.SetParent(rigContainer.SpeakerHead, worldPositionStays: false);
-					obj.localPosition = Vector3.zero;
+					ReparentSpeaker(rigContainer, rigContainer.SpeakerHead);
 				}
 			}
 		}
-		else
+		else if (actorNumber == _currentSpeakerActor)
 		{
-			if (actorNumber != _currentSpeakerActor)
+			TurnOffBroadcastingSpeaker();
+			if (VRRigCache.Instance.TryGetVrrig(NetworkSystem.Instance.GetPlayer(actorNumber), out var playerRig) && playerRig.Voice != null && playerRig.Voice.SpeakerInUse != null && playerRig.Voice.SpeakerInUse.transform.IsChildOf(transform))
 			{
-				return;
-			}
-			using (List<Speaker>.Enumerator enumerator = _currentSpeakers.GetEnumerator())
-			{
-				if (enumerator.MoveNext())
-				{
-					GTSpeaker obj2 = (GTSpeaker)enumerator.Current;
-					obj2.ToggleAudioSource(toggle: false);
-					obj2.BroadcastExternal = false;
-					if (VRRigCache.Instance.TryGetVrrig(NetworkSystem.Instance.GetPlayer(actorNumber), out var playerRig))
-					{
-						Transform obj3 = playerRig.Voice.SpeakerInUse.transform;
-						obj3.SetParent(playerRig.SpeakerHead, worldPositionStays: false);
-						obj3.localPosition = Vector3.zero;
-					}
-				}
+				ReparentSpeaker(playerRig, playerRig.SpeakerHead);
 			}
 			_currentSpeakerActor = -1;
 		}

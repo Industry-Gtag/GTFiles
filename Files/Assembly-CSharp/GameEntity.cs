@@ -243,7 +243,7 @@ public class GameEntity : MonoBehaviour
 		{
 			if (!gravityController && !TryGetComponent<MonkeGravityController>(out gravityController) && (rigidBody.useGravity || !rigidBody.isKinematic) && (bool)GetComponentInChildren<Collider>())
 			{
-				gravityController = base.gameObject.AddComponent<MonkeGravityController>();
+				gravityController = gameObject.AddComponent<MonkeGravityController>();
 			}
 		}
 		else
@@ -277,7 +277,7 @@ public class GameEntity : MonoBehaviour
 	{
 		if (IsScenePlaced && !PhotonNetwork.InRoom)
 		{
-			base.gameObject.SetActive(value: false);
+			gameObject.SetActive(value: false);
 		}
 	}
 

@@ -19,6 +19,7 @@ using Photon.Pun;
 using Photon.Realtime;
 using PlayFab;
 using PlayFab.ClientModels;
+using PlayFab.CloudScriptModels;
 using Steamworks;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -1543,7 +1544,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 			CosmeticInfoV2 value = v2_allCosmetics[j];
 			string playFabID = value.playFabID;
 			_allCosmeticsDictV2[playFabID] = value;
-			CosmeticItem cosmeticItem = new CosmeticItem
+			CosmeticItem item = new CosmeticItem
 			{
 				itemName = playFabID,
 				itemCategory = value.category,
@@ -1553,14 +1554,12 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 				overrideDisplayName = value.displayName,
 				bothHandsHoldable = value.usesBothHandSlots,
 				isNullItem = false,
-				collectionParentLinks = value.collectionParentLinks
+				collectionParentLinks = value.collectionParentLinks,
+				collectionSlotCount = (value.collectionSlots?.Length ?? 0),
+				collectionIsCycling = value.collectionIsCycling,
+				collectionUsesIndexTargeting = value.collectionUsesIndexTargeting,
+				appliedCosmeticPlayFabID = (value.appliedCosmeticPlayFabID ?? string.Empty)
 			};
-			CosmeticCollectionSlotDefinition[] collectionSlots = value.collectionSlots;
-			cosmeticItem.collectionSlotCount = ((collectionSlots != null) ? collectionSlots.Length : 0);
-			cosmeticItem.collectionIsCycling = value.collectionIsCycling;
-			cosmeticItem.collectionUsesIndexTargeting = value.collectionUsesIndexTargeting;
-			cosmeticItem.appliedCosmeticPlayFabID = value.appliedCosmeticPlayFabID ?? string.Empty;
-			CosmeticItem item = cosmeticItem;
 			_allCosmetics.Add(item);
 		}
 		collectablesByParentID = new Dictionary<string, List<CosmeticItem>>();
@@ -1642,7 +1641,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 			{
 				return value3;
 			}
-			return default(CosmeticItem);
+			return default;
 		}
 		return allCosmetics.Find((CosmeticItem x) => cosmeticName == x.displayName || cosmeticName == x.overrideDisplayName || cosmeticName == x.itemName);
 	}
@@ -1721,7 +1720,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 		}
 		result.AddRange(value);
 		bool seriesOrder = TryGetCosmeticInfoV2(parentPlayFabID, out var cosmeticInfo) && cosmeticInfo.collectionIsCycling && cosmeticInfo.collectionUsesSeriesOrder;
-		result.Sort(delegate(CosmeticItem a, CosmeticItem b)
+		result.Sort((CosmeticItem a, CosmeticItem b) =>
 		{
 			if (seriesOrder)
 			{
@@ -1786,9 +1785,9 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 			for (int i = 0; i < scratchCanonicalCollectables.Count; i++)
 			{
 				CosmeticItem item = scratchCanonicalCollectables[i];
-				bool num = instance.IsOwnedByPlayFabID(item.itemName);
-				bool flag2 = flag && instance.IsTryingOnCollectable(item.itemName);
-				if (num | flag2)
+				bool flag2 = instance.IsOwnedByPlayFabID(item.itemName);
+				bool flag3 = flag && instance.IsTryingOnCollectable(item.itemName);
+				if (flag2 | flag3)
 				{
 					list.Add(item);
 				}
@@ -1844,7 +1843,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 		}
 		else if (instance != this)
 		{
-			UnityEngine.Object.Destroy(base.gameObject);
+			UnityEngine.Object.Destroy(gameObject);
 			return;
 		}
 		foreach (CosmeticAutoGrant cag in cosmeticAutoGrants)
@@ -1858,15 +1857,15 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 				CosmeticAutoGrantTitleDataChecks = new Dictionary<string, float>();
 			}
 			CosmeticAutoGrantTitleDataCheckCount++;
-			PlayFabTitleDataCache.RegisterOnLoad(delegate(PlayFabTitleDataCache cache)
+			PlayFabTitleDataCache.RegisterOnLoad((PlayFabTitleDataCache cache) =>
 			{
-				cache.GetTitleData(cag.titleDataCheck.key, delegate(string data)
+				cache.GetTitleData(cag.titleDataCheck.key, (string data) =>
 				{
 					float result = 1f;
 					float.TryParse(data, out result);
 					CosmeticAutoGrantTitleDataChecks.AddOrUpdate(cag.titleDataCheck.key, result);
 					CosmeticAutoGrantTitleDataCheckCount--;
-				}, delegate(PlayFabError e)
+				}, (PlayFabError e) =>
 				{
 					Debug.LogError($"Error getting autogrant data: {e}");
 					CosmeticAutoGrantTitleDataChecks.AddOrUpdate(cag.titleDataCheck.key, 1f);
@@ -1875,11 +1874,11 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 			});
 		}
 		V2Awake();
-		if (base.gameObject.activeSelf)
+		if (gameObject.activeSelf)
 		{
 			catalog = "DLC";
 			currencyName = "SR";
-			nullItem = default(CosmeticItem);
+			nullItem = default;
 			nullItem.itemName = "null";
 			nullItem.displayName = "NOTHING";
 			nullItem.itemPicture = Resources.Load<Sprite>("CosmeticNull_Icon");
@@ -1972,7 +1971,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 		{
 			return;
 		}
-		GorillaServer.Instance.ClaimItems(itemIds, delegate(GorillaServer.ClaimItemsResult result)
+		GorillaServer.Instance.ClaimItems(itemIds, (GorillaServer.ClaimItemsResult result) =>
 		{
 			foreach (string item in result.Refused)
 			{
@@ -2012,10 +2011,10 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 
 	public void Start()
 	{
-		PlayFabTitleDataCache.Instance.GetTitleData("BundleData", delegate(string data)
+		PlayFabTitleDataCache.Instance.GetTitleData("BundleData", (string data) =>
 		{
 			bundleList.FromJson(data);
-		}, delegate(PlayFabError e)
+		}, (PlayFabError e) =>
 		{
 			Debug.LogError($"Error getting bundle data: {e}");
 		});
@@ -3071,7 +3070,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 			Price = itemToBuy.cost,
 			VirtualCurrency = currencyName,
 			CatalogVersion = catalog
-		}, delegate(PurchaseItemResult result)
+		}, (PurchaseItemResult result) =>
 		{
 			if (result.Items.Count > 0)
 			{
@@ -3107,7 +3106,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 				currentPurchaseItemStage = PurchaseItemStages.Failure;
 				ProcessPurchaseItemState(null, isLeftHand: false);
 			}
-		}, delegate
+		}, (PlayFabError error) =>
 		{
 			currentPurchaseItemStage = PurchaseItemStages.Failure;
 			ProcessPurchaseItemState(null, isLeftHand: false);
@@ -3249,7 +3248,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 			{
 				Keys = new List<string> { "Inventory" },
 				SharedGroupId = NetworkSystem.Instance.LocalPlayer.UserId + "Inventory"
-			}, delegate(GetSharedGroupDataResult result)
+			}, (GetSharedGroupDataResult result) =>
 			{
 				attempts++;
 				foreach (KeyValuePair<string, PlayFab.ClientModels.SharedGroupDataRecord> datum in result.Data)
@@ -3267,7 +3266,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 				{
 					UpdateWornCosmetics(sync: true);
 				}
-			}, delegate(PlayFabError error)
+			}, (PlayFabError error) =>
 			{
 				attempts++;
 				ReauthOrBan(error);
@@ -3554,7 +3553,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 
 	public void Initialize()
 	{
-		if (!base.gameObject.activeSelf)
+		if (!gameObject.activeSelf)
 		{
 			return;
 		}
@@ -3580,7 +3579,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 
 	public void GetLastDailyLogin()
 	{
-		PlayFabClientAPI.GetUserReadOnlyData(new PlayFab.ClientModels.GetUserDataRequest(), delegate(GetUserDataResult result)
+		PlayFabClientAPI.GetUserReadOnlyData(new PlayFab.ClientModels.GetUserDataRequest(), (GetUserDataResult result) =>
 		{
 			if (result.Data.TryGetValue("DailyLogin", out userDataRecord))
 			{
@@ -3591,7 +3590,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 				lastDailyLogin = "NONE";
 				StartCoroutine(GetMyDaily());
 			}
-		}, delegate(PlayFabError error)
+		}, (PlayFabError error) =>
 		{
 			Debug.Log("Got error getting read-only user data:");
 			Debug.Log(error.GenerateErrorReport());
@@ -3668,11 +3667,11 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 	private IEnumerator GetMyDaily()
 	{
 		yield return new WaitForSecondsRealtime(10f);
-		GorillaServer.Instance.TryDistributeCurrency(delegate
+		GorillaServer.Instance.TryDistributeCurrency((ExecuteFunctionResult result) =>
 		{
 			GetCurrencyBalance();
 			GetLastDailyLogin();
-		}, delegate(PlayFabError error)
+		}, (PlayFabError error) =>
 		{
 			if (error.Error == PlayFabErrorCode.NotAuthenticated)
 			{
@@ -3749,7 +3748,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 			Debug.LogWarning("ReconcileBundleRewards skipped: GorillaServer.Instance is null");
 			return;
 		}
-		GorillaServer.Instance.ReconcileBundleRewards(delegate(GorillaServer.ReconcileBundleRewardsResponse response)
+		GorillaServer.Instance.ReconcileBundleRewards((GorillaServer.ReconcileBundleRewardsResponse response) =>
 		{
 			if (response.grantedBundles.Count > 0)
 			{
@@ -3759,13 +3758,13 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 				StartCoroutine(CheckIfMyCosmeticsUpdated(response.grantedBundles[0]));
 				if (GorillaTagger.Instance != null && GorillaTagger.Instance.offlineVRRig != null)
 				{
-					GorillaTagger.Instance.offlineVRRig.GetCosmeticsPlayFabCatalogData(delegate
+					GorillaTagger.Instance.offlineVRRig.GetCosmeticsPlayFabCatalogData(() =>
 					{
 						UpdateWornCosmetics(sync: true);
 					});
 				}
 			}
-		}, delegate(string error)
+		}, (string error) =>
 		{
 			Debug.LogWarning("ReconcileBundleRewards failed: " + error);
 		});
@@ -3773,13 +3772,13 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 
 	private void GetCosmeticsPlayFabCatalogDataInternal()
 	{
-		PlayFabClientAPI.GetUserInventory(new GetUserInventoryRequest(), delegate(GetUserInventoryResult result)
+		PlayFabClientAPI.GetUserInventory(new GetUserInventoryRequest(), (GetUserInventoryResult result) =>
 		{
 			ReconcileBundleRewardsIfNeeded(result.Inventory);
 			PlayFabClientAPI.GetCatalogItems(new GetCatalogItemsRequest
 			{
 				CatalogVersion = catalog
-			}, async delegate(GetCatalogItemsResult getCatalogItemsResult)
+			}, async (GetCatalogItemsResult getCatalogItemsResult) =>
 			{
 				try
 				{
@@ -4098,11 +4097,11 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 				{
 					CompleteGetCosmeticsPlayFabCatalogData();
 				}
-			}, delegate(PlayFabError error)
+			}, (PlayFabError error) =>
 			{
 				PlayfabErrorHandling(error);
 			});
-		}, delegate(PlayFabError error)
+		}, (PlayFabError error) =>
 		{
 			PlayfabErrorHandling(error);
 		});
@@ -4210,14 +4209,14 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 		}
 		if (buyingBundle)
 		{
-			PlayFabClientAPI.ConfirmPurchase(GetConfirmBundlePurchaseRequest(), delegate
+			PlayFabClientAPI.ConfirmPurchase(GetConfirmBundlePurchaseRequest(), (ConfirmPurchaseResult _) =>
 			{
 				ProcessConfirmPurchaseSuccess();
 			}, ProcessConfirmPurchaseError);
 		}
 		else
 		{
-			PlayFabClientAPI.ConfirmPurchase(GetConfirmATMPurchaseRequest(), delegate
+			PlayFabClientAPI.ConfirmPurchase(GetConfirmATMPurchaseRequest(), (ConfirmPurchaseResult _) =>
 			{
 				ProcessConfirmPurchaseSuccess();
 			}, ProcessConfirmPurchaseError);
@@ -4381,12 +4380,12 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 
 	public void GetCurrencyBalance()
 	{
-		PlayFabClientAPI.GetUserInventory(new GetUserInventoryRequest(), delegate(GetUserInventoryResult result)
+		PlayFabClientAPI.GetUserInventory(new GetUserInventoryRequest(), (GetUserInventoryResult result) =>
 		{
 			currencyBalance = result.VirtualCurrency[currencyName];
 			UpdateCurrencyBoards();
 			OnGetCurrency?.Invoke();
-		}, delegate(PlayFabError error)
+		}, (PlayFabError error) =>
 		{
 			if (error.Error == PlayFabErrorCode.NotAuthenticated)
 			{
@@ -4461,7 +4460,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 		{
 			Keys = new List<string> { "Inventory" },
 			SharedGroupId = PhotonNetwork.LocalPlayer.UserId + "Inventory"
-		}, delegate(GetSharedGroupDataResult result)
+		}, (GetSharedGroupDataResult result) =>
 		{
 			bool flag = true;
 			foreach (KeyValuePair<string, PlayFab.ClientModels.SharedGroupDataRecord> datum in result.Data)
@@ -4483,7 +4482,7 @@ public class CosmeticsController : MonoBehaviour, IGorillaSliceableSimple, IBuil
 			{
 				updateCosmeticsRetries = 0;
 			}
-		}, delegate(PlayFabError error)
+		}, (PlayFabError error) =>
 		{
 			ReauthOrBan(error);
 			CheckCosmeticsSharedGroup();

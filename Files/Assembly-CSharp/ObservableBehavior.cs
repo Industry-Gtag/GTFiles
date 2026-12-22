@@ -119,10 +119,10 @@ public abstract class ObservableBehavior : MonoBehaviour, IGorillaSliceableSimpl
 			if (observableBehaviorRule.ObservableDistanceRange.x > 0f)
 			{
 				Gizmos.color = Color.red;
-				Gizmos.DrawWireSphere(base.transform.position, observableBehaviorRule.ObservableDistanceRange.x);
+				Gizmos.DrawWireSphere(transform.position, observableBehaviorRule.ObservableDistanceRange.x);
 			}
 			Gizmos.color = Color.green;
-			Gizmos.DrawWireSphere(base.transform.position, observableBehaviorRule.ObservableDistanceRange.y);
+			Gizmos.DrawWireSphere(transform.position, observableBehaviorRule.ObservableDistanceRange.y);
 		}
 	}
 }

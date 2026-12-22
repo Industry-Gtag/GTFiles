@@ -120,7 +120,7 @@ public class ArtilleryCannonState : NetworkComponent
 			return false;
 		}
 		reference.holderActorNr = LocalActorNr;
-		crankIndex == 0 ? ref pitchPendingGrabTime : ref yawPendingGrabTime = Time.time;
+		(crankIndex == 0 ? ref pitchPendingGrabTime : ref yawPendingGrabTime) = Time.time;
 		if (PhotonNetwork.InRoom)
 		{
 			SendRPC("RPC_ArtilleryMessage", RpcTarget.MasterClient, (!isLeftHand) ? ((byte)1) : ((byte)0), (byte)crankIndex, 0f);
@@ -133,7 +133,7 @@ public class ArtilleryCannonState : NetworkComponent
 		ref CrankSyncState reference = ref crankIndex == 0 ? ref pitchCrankSync : ref yawCrankSync;
 		reference.holderActorNr = -1;
 		reference.angle = finalAngle;
-		crankIndex == 0 ? ref pitchPendingGrabTime : ref yawPendingGrabTime = 0f;
+		(crankIndex == 0 ? ref pitchPendingGrabTime : ref yawPendingGrabTime) = 0f;
 		if (PhotonNetwork.InRoom)
 		{
 			SendRPC("RPC_ArtilleryMessage", RpcTarget.All, (byte)2, (byte)crankIndex, finalAngle);

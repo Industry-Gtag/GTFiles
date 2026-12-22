@@ -120,7 +120,7 @@ public static class CreatorCodes
 		Debug.Log("Resetting creator code");
 		data.currentCreatorCode[id] = "";
 		creatorCodeStatus[id] = CreatorCodeStatus.Empty;
-		supportedMember = default(Member);
+		supportedMember = default;
 		ValidatedCreatorCode[id] = null;
 		SaveData();
 		OnCreatorCodeChangedEvent?.Invoke(id);

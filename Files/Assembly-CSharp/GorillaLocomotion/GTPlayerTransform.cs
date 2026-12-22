@@ -206,9 +206,9 @@ public class GTPlayerTransform : MonkeGravityController
 	protected override void Awake()
 	{
 		base.Awake();
-		if (!base.Register)
+		if (!Register)
 		{
-			Debug.LogError("GTPlayerTransform: failed to load required references", base.gameObject);
+			Debug.LogError("GTPlayerTransform: failed to load required references", gameObject);
 		}
 		Instance = this;
 		k_transform = m_targetTransform;
@@ -230,7 +230,7 @@ public class GTPlayerTransform : MonkeGravityController
 		{
 			return;
 		}
-		if (base.InstantRotation)
+		if (InstantRotation)
 		{
 			RotateToUp(in upDir);
 			return;
@@ -294,9 +294,9 @@ public class GTPlayerTransform : MonkeGravityController
 		if (!IgnoreGravityForce && !k_playerInstance.isClimbing && k_playerInstance.GravityOverrideCount <= 0)
 		{
 			base.CallBack();
-			PhysicsUp = base.GravityUp;
-			PhysicsDown = base.GravityDown;
-			if (base.GravityZonesCount <= 0 && Up != PhysicsUp)
+			PhysicsUp = GravityUp;
+			PhysicsDown = GravityDown;
+			if (GravityZonesCount <= 0 && Up != PhysicsUp)
 			{
 				ApplyGravityUpRotation(PhysicsUp, MonkeGravityManager.DefaultGravityInfo.rotationSpeed * Time.fixedDeltaTime);
 			}

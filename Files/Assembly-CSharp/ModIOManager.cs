@@ -45,6 +45,8 @@ public class ModIOManager : MonoBehaviour, ISteamCredentialProvider, IOculusCred
 
 	public const string GEODES_MAP_TAG = "Geodes";
 
+	public const string TESTING_MAP_TAG = "TESTING";
+
 	private const int MAX_FEATURED_MAPS_TO_PREFETCH = 50;
 
 	private const float MAX_PREFETCH_WAIT_PER_MAP_SECONDS = 600f;
@@ -164,7 +166,7 @@ public class ModIOManager : MonoBehaviour, ISteamCredentialProvider, IOculusCred
 		}
 		else if (instance != this)
 		{
-			UnityEngine.Object.Destroy(base.gameObject);
+			UnityEngine.Object.Destroy(gameObject);
 		}
 	}
 
@@ -220,7 +222,7 @@ public class ModIOManager : MonoBehaviour, ISteamCredentialProvider, IOculusCred
 		}
 		ModSearchFilter modSearchFilter = new ModSearchFilter(0, 50);
 		modSearchFilter.AddTag("Featured");
-		var (error2, modsPage) = await GetMods(modSearchFilter.GetModsFilter());
+		var (error2, modsPage) = await GetMods(ExcludeTestingMaps(modSearchFilter.GetModsFilter()));
 		if ((bool)error2 || modsPage == null)
 		{
 			ModioLog.Error?.Log("[ModIOManager::PrefetchFeaturedMaps] Failed to retrieve featured maps: " + error2.GetMessage());
@@ -298,7 +300,7 @@ public class ModIOManager : MonoBehaviour, ISteamCredentialProvider, IOculusCred
 		}
 		ModSearchFilter modSearchFilter = new ModSearchFilter(0, 50);
 		modSearchFilter.AddTag("Featured");
-		var (error2, modioPage) = await GetMods(modSearchFilter.GetModsFilter());
+		var (error2, modioPage) = await GetMods(ExcludeTestingMaps(modSearchFilter.GetModsFilter()));
 		if ((bool)error2 || modioPage == null)
 		{
 			return (error: error2, featuredMaps: null);
@@ -437,7 +439,7 @@ public class ModIOManager : MonoBehaviour, ISteamCredentialProvider, IOculusCred
 		}
 		if (modIOTermsOfUsePrefab != null)
 		{
-			GameObject termsOfUseObject = UnityEngine.Object.Instantiate(modIOTermsOfUsePrefab, base.transform);
+			GameObject termsOfUseObject = UnityEngine.Object.Instantiate(modIOTermsOfUsePrefab, transform);
 			if (termsOfUseObject != null)
 			{
 				ModIOTermsOfUse_v2 component = termsOfUseObject.GetComponent<ModIOTermsOfUse_v2>();
@@ -445,12 +447,12 @@ public class ModIOManager : MonoBehaviour, ISteamCredentialProvider, IOculusCred
 				{
 					CustomMapManager.DisableTeleportHUD();
 					termsOfUseObject.SetActive(value: true);
-					Error obj = await component.ShowTerms();
-					if ((bool)obj)
+					Error error = await component.ShowTerms();
+					if ((bool)error)
 					{
 						UnityEngine.Object.Destroy(termsOfUseObject);
 					}
-					return obj;
+					return error;
 				}
 				ModioLog.Error?.Log("[ModIOManager::ShowModIOTermsOfUse] TermsOfUsePrefab doesn't contain a ModIOTermsOfUse component!");
 				return new Error(ErrorCode.NOT_INITIALIZED, "ModIOManager property 'ModIOTermsOfUsePrefab' object is missing the 'ModIOTermsOfUse_v2' script component.");
@@ -765,9 +767,9 @@ public class ModIOManager : MonoBehaviour, ISteamCredentialProvider, IOculusCred
 		{
 			await Task.Yield();
 		}
-		ICollection<Mod> obj = await ModInstallationManagement.GetAllInstalledMods(forceRefresh);
+		ICollection<Mod> collection = await ModInstallationManagement.GetAllInstalledMods(forceRefresh);
 		List<Mod> list = new List<Mod>();
-		foreach (Mod item in obj)
+		foreach (Mod item in collection)
 		{
 			if (item.File.State == ModFileState.Installed)
 			{
@@ -963,6 +965,28 @@ public class ModIOManager : MonoBehaviour, ISteamCredentialProvider, IOculusCred
 		return (error: error, logo: texture2D);
 	}
 
+	public static ModioAPI.Mods.GetModsFilter ExcludeTestingMaps(ModioAPI.Mods.GetModsFilter filter, GamePlacement placement = null)
+	{
+		if (filter == null)
+		{
+			return null;
+		}
+		List<string> list = new List<string> { "TESTING" };
+		if (placement?.Filters != null && placement.Filters.TryGetValue("tags-not-in", out var value) && !string.IsNullOrEmpty(value))
+		{
+			string[] array = value.Split(',');
+			for (int i = 0; i < array.Length; i++)
+			{
+				string text = array[i].Trim();
+				if (text.Length > 0 && !list.Contains(text, StringComparer.OrdinalIgnoreCase))
+				{
+					list.Add(text);
+				}
+			}
+		}
+		return filter.Tags(list, Filtering.NotIn);
+	}
+
 	public static async Task<(Error error, ModioPage<Mod> modsPage)> GetMods(ModioAPI.Mods.GetModsFilter searchFilter)
 	{
 		if (!hasInstance)
@@ -997,7 +1021,9 @@ public class ModIOManager : MonoBehaviour, ISteamCredentialProvider, IOculusCred
 		{
 			return (error: new Error(ErrorCode.BAD_PARAMETER, "Placement is null"), modsPage: null);
 		}
-		return await Mod.GetMods((baseFilter != null) ? placement.ApplyTo(baseFilter.GetModsFilter()) : placement.CreateModsFilter(), forceRefresh);
+		ModioAPI.Mods.GetModsFilter filter = ((baseFilter != null) ? placement.ApplyTo(baseFilter.GetModsFilter()) : placement.CreateModsFilter());
+		ExcludeTestingMaps(filter, placement);
+		return await Mod.GetMods(filter, forceRefresh);
 	}
 
 	private static void ModIOUserChanged(User currentUser)
@@ -1137,14 +1163,14 @@ public class ModIOManager : MonoBehaviour, ISteamCredentialProvider, IOculusCred
 		}
 		loggingIn = true;
 		ModioLog.Verbose?.Log("[ModIOManager::RequestAccountLinkCode] Requesting Link Code...");
-		Error obj = await accountLinkingAuthService.Authenticate(displayedTerms: false);
-		if (!obj)
+		Error error = await accountLinkingAuthService.Authenticate(displayedTerms: false);
+		if (!error)
 		{
 			ModioLog.Verbose?.Log("[ModIOManager::RequestAccountLinkCode] Account linked successfully!");
 			PlayerPrefs.SetInt("modIOLassSuccessfulAuthMethod", ModIOAuthMethod.LinkedAccount.GetIndex());
 		}
-		OnAuthenticationComplete(obj);
-		return obj;
+		OnAuthenticationComplete(error);
+		return error;
 	}
 
 	public static void CancelExternalAuthentication()

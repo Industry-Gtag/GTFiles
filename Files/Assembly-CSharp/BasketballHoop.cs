@@ -89,7 +89,7 @@ public class BasketballHoop : MonoBehaviour, IGameEntityComponent, IGameEntitySe
 		Rigidbody component = GetComponent<Rigidbody>();
 		component.useGravity = false;
 		component.isKinematic = true;
-		base.gameObject.layer = LayerMask.NameToLayer("Gorilla Trigger");
+		gameObject.layer = LayerMask.NameToLayer("Gorilla Trigger");
 	}
 
 	private void Awake()
@@ -124,7 +124,7 @@ public class BasketballHoop : MonoBehaviour, IGameEntityComponent, IGameEntitySe
 			ref Action reference = ref _grabHandlers[i];
 			if (reference == null)
 			{
-				reference = delegate
+				reference = () =>
 				{
 					AddPlayer(ball.heldByActorNumber);
 				};

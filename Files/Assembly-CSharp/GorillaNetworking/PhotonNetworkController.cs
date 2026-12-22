@@ -87,6 +87,8 @@ public class PhotonNetworkController : MonoBehaviour
 
 	private string platformTag = "OTHER";
 
+	private const string protectedPlatformTag = "PROTECTED";
+
 	private string startLevel;
 
 	[SerializeField]
@@ -133,6 +135,8 @@ public class PhotonNetworkController : MonoBehaviour
 			friendIDList = value;
 		}
 	}
+
+	public bool IsOnAttestedPlatform => playFabAuthenticator.platform.PlatformTag == "Quest";
 
 	public string StartLevel
 	{
@@ -190,7 +194,7 @@ public class PhotonNetworkController : MonoBehaviour
 		}
 		else if (Instance != this)
 		{
-			UnityEngine.Object.Destroy(base.gameObject);
+			UnityEngine.Object.Destroy(gameObject);
 		}
 		updatedName = false;
 		playersInRegion = new int[serverRegions.Length];
@@ -278,7 +282,7 @@ public class PhotonNetworkController : MonoBehaviour
 
 	private async void AttemptToJoinPublicRoomAsync(GorillaNetworkJoinTrigger triggeredTrigger, JoinType roomJoinType, List<(string, string)> additionalCustomProperties, bool filterSubscribed)
 	{
-		if ((KIDManager.KidEnabledAndReady && !KIDManager.CheckFeatureOptIn(EKIDFeatures.Multiplayer).hasOptedInPreviously) || !base.enabled || NetworkSystem.Instance.netState == NetSystemState.Connecting || NetworkSystem.Instance.netState == NetSystemState.Disconnecting)
+		if ((KIDManager.KidEnabledAndReady && !KIDManager.CheckFeatureOptIn(EKIDFeatures.Multiplayer).hasOptedInPreviously) || !enabled || NetworkSystem.Instance.netState == NetSystemState.Connecting || NetworkSystem.Instance.netState == NetSystemState.Disconnecting)
 		{
 			return;
 		}
@@ -330,11 +334,14 @@ public class PhotonNetworkController : MonoBehaviour
 			roomConfig.SetFriendIDs(FriendshipGroupDetection.Instance.PartyMemberIDs.ToList());
 		}
 		bool flag = (roomConfig.FanClub = filterSubscribed && SubscriptionManager.IsLocalSubscribed());
-		string value = platformTag;
+		bool flag2 = GorillaServer.Instance.CheckProtectedQueuesEnabled() && IsOnAttestedPlatform && !GorillaComputer.instance.CrossplayEnabled && !AnyPlayersOnOtherPlatform(roomConfig.joinFriendIDs);
 		ExitGames.Client.Photon.Hashtable hashtable = new ExitGames.Client.Photon.Hashtable
 		{
 			{ "gameMode", desiredGameMode },
-			{ "platform", value },
+			{
+				"platform",
+				flag2 ? "PROTECTED" : platformTag
+			},
 			{
 				"queueName",
 				GorillaComputer.instance.currentQueue
@@ -363,6 +370,24 @@ public class PhotonNetworkController : MonoBehaviour
 		await NetworkSystem.Instance.ConnectToRoom(null, roomConfig);
 	}
 
+	private static bool AnyPlayersOnOtherPlatform(string[] userIDs)
+	{
+		if (userIDs == null || !NetworkSystem.Instance.InRoom)
+		{
+			return false;
+		}
+		string platform = NetworkSystem.Instance.LocalPlayer.Platform;
+		NetPlayer[] allNetPlayers = NetworkSystem.Instance.AllNetPlayers;
+		foreach (NetPlayer netPlayer in allNetPlayers)
+		{
+			if (netPlayer != null && !netPlayer.IsLocal && netPlayer.Platform != platform && Enumerable.Contains(userIDs, netPlayer.UserId))
+			{
+				return true;
+			}
+		}
+		return false;
+	}
+
 	public void AttemptToJoinRankedPublicRoom(GorillaNetworkJoinTrigger triggeredTrigger, JoinType roomJoinType = JoinType.Solo)
 	{
 		string mmrTier = RankedProgressionManager.Instance.GetRankedMatchmakingTier().ToString();
@@ -373,7 +398,7 @@ public class PhotonNetworkController : MonoBehaviour
 
 	private async void AttemptToJoinRankedPublicRoomAsync(GorillaNetworkJoinTrigger triggeredTrigger, string mmrTier, string platform, JoinType roomJoinType)
 	{
-		if ((KIDManager.KidEnabledAndReady && !KIDManager.CheckFeatureOptIn(EKIDFeatures.Multiplayer).hasOptedInPreviously) || !base.enabled || NetworkSystem.Instance.netState == NetSystemState.Connecting || NetworkSystem.Instance.netState == NetSystemState.Disconnecting)
+		if ((KIDManager.KidEnabledAndReady && !KIDManager.CheckFeatureOptIn(EKIDFeatures.Multiplayer).hasOptedInPreviously) || !enabled || NetworkSystem.Instance.netState == NetSystemState.Connecting || NetworkSystem.Instance.netState == NetSystemState.Disconnecting)
 		{
 			return;
 		}

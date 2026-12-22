@@ -53,7 +53,7 @@ public class FingerTorch : MonoBehaviour, ISpawnable
 		myRig = rig;
 		if (!myRig)
 		{
-			base.gameObject.SetActive(value: false);
+			gameObject.SetActive(value: false);
 		}
 	}
 

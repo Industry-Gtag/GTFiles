@@ -73,7 +73,7 @@ public class SIGadgetHolsterDisk : SIGadget, I_SIDisruptable
 		{
 		case State.OnCooldown:
 			cooldownTimer += dt;
-			grenadeGadget.grenadeRenderer.material.SetFloat("_RespawnAmount", cooldownTimer / cooldownTime);
+			grenadeGadget.SetRespawnAmount(cooldownTimer / cooldownTime);
 			if (cooldownTimer > cooldownTime)
 			{
 				SetState(State.Ready);
@@ -120,7 +120,7 @@ public class SIGadgetHolsterDisk : SIGadget, I_SIDisruptable
 
 	public void GadgetRespawn()
 	{
-		cachedGadget.transform.parent = base.transform;
+		cachedGadget.transform.parent = transform;
 		cachedGadget.transform.localPosition = referenceTransform.localPosition;
 		cachedGadget.transform.localRotation = referenceTransform.localRotation;
 		cachedGadget.gameEntity.pickupable = false;

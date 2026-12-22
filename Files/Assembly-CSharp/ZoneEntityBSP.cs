@@ -60,7 +60,7 @@ public class ZoneEntityBSP : MonoBehaviour, IGorillaSliceableSimple
 		{
 			return;
 		}
-		ZoneDef zoneDef = ZoneGraphBSP.Instance.FindZoneAtPoint(base.transform.position);
+		ZoneDef zoneDef = ZoneGraphBSP.Instance.FindZoneAtPoint(transform.position);
 		if (!zoneDef.IsSameZone(currentNode))
 		{
 			lastExitedNode = currentNode;

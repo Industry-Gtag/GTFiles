@@ -28,10 +28,10 @@ public class GRHazardTower : MonoBehaviour, IGameEntityComponent, IGameProjectil
 
 	public void OnEntityInit()
 	{
-		gameEntity.MinTimeBetweenTicks = 0.5f;
-		GameEntity obj = gameEntity;
-		obj.OnTick = (Action)Delegate.Combine(obj.OnTick, new Action(OnThink));
-		senseNearby.Setup(fireFrom, gameEntity);
+		this.gameEntity.MinTimeBetweenTicks = 0.5f;
+		GameEntity gameEntity = this.gameEntity;
+		gameEntity.OnTick = (Action)Delegate.Combine(gameEntity.OnTick, new Action(OnThink));
+		senseNearby.Setup(fireFrom, this.gameEntity);
 	}
 
 	public void OnEntityDestroy()

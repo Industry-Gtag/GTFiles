@@ -48,7 +48,7 @@ public class HandTapReactor : MonoBehaviour
 	private void LeftGesture(IHandEffectsTrigger.Mode mode)
 	{
 		FlagEvents<TapType> flagEvents = handTapEvents;
-		TapType test = default(TapType);
+		TapType test = default;
 		switch (mode)
 		{
 		case IHandEffectsTrigger.Mode.HighFive:
@@ -64,7 +64,7 @@ public class HandTapReactor : MonoBehaviour
 			test = TapType.LeftTagThirdPerson;
 			break;
 		default:
-			global::_003CPrivateImplementationDetails_003E.ThrowSwitchExpressionException(mode);
+			_003CPrivateImplementationDetails_003E.ThrowSwitchExpressionException(mode);
 			break;
 		}
 		flagEvents.InvokeAll(test);
@@ -83,7 +83,7 @@ public class HandTapReactor : MonoBehaviour
 	private void RightGesture(IHandEffectsTrigger.Mode mode)
 	{
 		FlagEvents<TapType> flagEvents = handTapEvents;
-		TapType test = default(TapType);
+		TapType test = default;
 		switch (mode)
 		{
 		case IHandEffectsTrigger.Mode.HighFive:
@@ -99,7 +99,7 @@ public class HandTapReactor : MonoBehaviour
 			test = TapType.RightTagThirdPerson;
 			break;
 		default:
-			global::_003CPrivateImplementationDetails_003E.ThrowSwitchExpressionException(mode);
+			_003CPrivateImplementationDetails_003E.ThrowSwitchExpressionException(mode);
 			break;
 		}
 		flagEvents.InvokeAll(test);
